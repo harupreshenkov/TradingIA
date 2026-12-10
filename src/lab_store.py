@@ -29,6 +29,8 @@ class LabStore:
         CREATE TABLE IF NOT EXISTS hypothesis_interpretations (hypothesis_id TEXT PRIMARY KEY REFERENCES hypotheses(id), interpretation_id TEXT NOT NULL REFERENCES interpretations(id));
         CREATE TABLE IF NOT EXISTS verified_evidence (id TEXT PRIMARY KEY, reference_id TEXT NOT NULL UNIQUE REFERENCES experimental_references(id), verified_at TEXT NOT NULL, method TEXT NOT NULL, reviewer TEXT NOT NULL, provenance TEXT NOT NULL, price REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS corrections (id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id), entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, created_at TEXT NOT NULL, author TEXT NOT NULL, reason TEXT NOT NULL, corrected_json TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS experiment_trials (id TEXT PRIMARY KEY, hypothesis_id TEXT NOT NULL UNIQUE REFERENCES hypotheses(id), interpretation_id TEXT NOT NULL UNIQUE REFERENCES interpretations(id), initial_reference_id TEXT REFERENCES experimental_references(id), registered_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS experiment_outcomes (trial_id TEXT PRIMARY KEY REFERENCES experiment_trials(id), evaluated_at TEXT NOT NULL, movement TEXT NOT NULL, final_reference_id TEXT REFERENCES experimental_references(id), reason TEXT NOT NULL);
         ''')
         columns = {row[1] for row in self.db.execute('PRAGMA table_info(sessions)')}
         for column in ('market', 'product'):
@@ -171,6 +173,67 @@ class LabStore:
             self.db.execute('INSERT OR IGNORE INTO evaluations VALUES (?,?,?,?,?,?,?,?)',
                 (uuid4().hex,hypothesis_id,horizon,target.isoformat(),now.isoformat(),'visual_provisional',outcome,reason))
         return {'status':outcome,'reason':reason}
+
+    def register_trial(self, interpretation_id, initial_reference_id=None):
+        """Freeze a recent interpretation before any 30-second outcome exists."""
+        row = self.db.execute('SELECT i.session_id,i.observation_id,i.created_at,i.rule_version,i.data_json,o.observed_at,s.instrument FROM interpretations i JOIN observations o ON o.id=i.observation_id JOIN sessions s ON s.id=i.session_id WHERE i.id=? AND o.session_id=i.session_id', (interpretation_id,)).fetchone()
+        if not row:
+            raise ValueError('Interpretación inexistente o incompatible')
+        session, observation, interpreted_at, version, data, observed_at, instrument = row
+        now = datetime.fromisoformat(utcnow())
+        for stamp in (observed_at, interpreted_at):
+            age = (now - datetime.fromisoformat(stamp)).total_seconds()
+            if not 0 <= age <= 5:
+                raise ValueError('Observación o interpretación futura u obsoleta')
+        report = json.loads(data)
+        direction = {'ALZA':'ALZA', 'BAJA':'BAJA', 'ESPERAR':'ESPERA', 'DATOS INSUFICIENTES':'INDETERMINADO'}.get(report.get('state'))
+        if direction is None:
+            raise ValueError('Estado de interpretación desconocido')
+        if direction in ('ALZA', 'BAJA'):
+            ref = self.db.execute('SELECT r.session_id,r.instrument,r.timestamp,e.verified_at FROM experimental_references r JOIN verified_evidence e ON e.reference_id=r.id WHERE r.id=? AND r.verification=\'verificado\' AND r.status=\'aceptado\'', (initial_reference_id,)).fetchone()
+            if not ref or ref[:2] != (session, instrument):
+                raise ValueError('Referencia inicial no verificada o incompatible')
+            age = (now - datetime.fromisoformat(ref[2])).total_seconds()
+            if not 0 <= age <= 5 or datetime.fromisoformat(ref[3]) > now:
+                raise ValueError('Referencia inicial futura, obsoleta o no disponible')
+        elif initial_reference_id is not None:
+            raise ValueError('La abstención no requiere referencia inicial')
+        hid, trial = uuid4().hex, uuid4().hex
+        with self.db:
+            self.db.execute('INSERT INTO hypotheses VALUES (?,?,?,?,?,?,?)', (hid, session, observation, now.isoformat(), direction, version, data))
+            self.db.execute('INSERT INTO hypothesis_interpretations VALUES (?,?)', (hid, interpretation_id))
+            self.db.execute('INSERT INTO experiment_trials VALUES (?,?,?,?,?)', (trial, hid, interpretation_id, initial_reference_id, now.isoformat()))
+        return trial
+
+    def finish_trial(self, trial_id, final_reference_id=None, tolerance_seconds=1.0):
+        if not 0 <= tolerance_seconds <= 5:
+            raise ValueError('Tolerancia inválida')
+        row = self.db.execute('SELECT t.registered_at,t.initial_reference_id,h.direction,h.session_id FROM experiment_trials t JOIN hypotheses h ON h.id=t.hypothesis_id WHERE t.id=?', (trial_id,)).fetchone()
+        if not row:
+            raise ValueError('Ensayo inexistente')
+        registered, initial_id, direction, session = row
+        now = datetime.fromisoformat(utcnow())
+        target = datetime.fromisoformat(registered) + timedelta(seconds=30)
+        if now < target:
+            raise ValueError('Horizonte de 30 segundos no alcanzado')
+        if self.db.execute('SELECT 1 FROM experiment_outcomes WHERE trial_id=?', (trial_id,)).fetchone():
+            raise ValueError('El ensayo ya tiene resultado')
+        movement, reason, accepted_final = 'INDETERMINADO', 'No existe referencia final comparable verificada.', None
+        if direction == 'ESPERA':
+            movement, reason = 'ESPERA', 'Abstención registrada antes del horizonte.'
+        elif direction == 'INDETERMINADO':
+            reason = 'La interpretación inicial era indeterminada.'
+        elif final_reference_id:
+            initial = self.db.execute('SELECT instrument,price,source,clock_source FROM experimental_references WHERE id=?', (initial_id,)).fetchone()
+            final = self.db.execute('SELECT r.instrument,r.price,r.source,r.clock_source,r.timestamp,e.verified_at,r.session_id FROM experimental_references r JOIN verified_evidence e ON e.reference_id=r.id WHERE r.id=? AND r.verification=\'verificado\' AND r.status=\'aceptado\'', (final_reference_id,)).fetchone()
+            if initial and final and final[0] == initial[0] and final[2:4] == initial[2:4] and final[6] == session:
+                stamp, verified = datetime.fromisoformat(final[4]), datetime.fromisoformat(final[5])
+                if datetime.fromisoformat(registered) < stamp <= now and verified <= now and abs((stamp-target).total_seconds()) <= tolerance_seconds:
+                    movement = 'ALZA' if final[1] > initial[1] else 'BAJA' if final[1] < initial[1] else 'EMPATE'
+                    reason, accepted_final = 'Movimiento observado experimental; no es resultado contractual.', final_reference_id
+        with self.db:
+            self.db.execute('INSERT INTO experiment_outcomes VALUES (?,?,?,?,?)', (trial_id, now.isoformat(), movement, accepted_final, reason))
+        return {'movement': movement, 'reason': reason}
 
     def counts(self):
         return (self.db.execute('SELECT COUNT(*) FROM observations').fetchone()[0],
