@@ -737,8 +737,9 @@ class VisualReaderApp:
                                                    timeframe=context.timeframe or None,
                                                    instrument=context.instrument or None)
                         report = interpret(result)
+                        interpretation = store.record_interpretation(session, observation, report)
                         if report["state"] in {"ALZA", "BAJA"} and report["state"] != previous_idea:
-                            store.create_hypothesis(session, observation, report)
+                            store.create_hypothesis(session, observation, report, interpretation)
                         previous_idea = report["state"]
                         store.expire_due()
                         result["observation_count"], result["indeterminate_count"] = store.counts()

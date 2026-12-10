@@ -14,7 +14,8 @@ class IntegratedCycle(unittest.TestCase):
    t=datetime.fromisoformat(db.db.execute('SELECT created_at FROM hypotheses WHERE id=?',(hid,)).fetchone()[0])
    for seconds, text in [(0,'1.1000'),(30,'1.1100'),(60,'1.0900')]:
     reading=interpret([([],text,.99)]); self.assertEqual(reading['state'],'observado_no_verificado')
-    db.add_reference(session,'TEST',(t+timedelta(seconds=seconds)).isoformat(),reading['value'],'synthetic_verified')
+    rid=db.add_reference(session,'TEST',(t+timedelta(seconds=seconds)).isoformat(),reading['value'],'synthetic')
+    db.verify_reference(rid,'fixture_sintetico','test','secuencia sintética conocida',reading['value'])
    self.assertEqual(db.evaluate_experiment(hid,'TEST',30,t+timedelta(seconds=31))['status'],'FAVORABLE')
    self.assertEqual(db.evaluate_experiment(hid,'TEST',60,t+timedelta(seconds=61))['status'],'DESFAVORABLE')
    self.assertEqual(db.evaluate_experiment(hid,'OTHER',30,t+timedelta(seconds=31))['status'],'INDETERMINADO')
