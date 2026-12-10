@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-10",
+  "status_vocabulary": [
+    "implementado",
+    "parcial",
+    "pendiente",
+    "bloqueado",
+    "incompatible"
+  ],
+  "items": [
+    {
+      "id": "H01",
+      "volume": "01",
+      "document": "TradingIA_Manual_Cientifico_Velas_y_Trading.pdf",
+      "pdf_pages": "1-13",
+      "original_sources": [
+        "Wangchailert y Paireekreng 2025; Orqu?n-Serrano 2020; Lo et al. 2000"
+      ],
+      "definition": "OHLC y m?todo",
+      "proposed_rule": "B=|C-O|, R=H-L y evaluaci?n fuera de muestra",
+      "required_variables": "OHLC, etiquetas temporales",
+      "technical_dependencies": "feed verificable; partici?n temporal",
+      "current_module": "chart_analysis.py",
+      "implementation_status": "parcial",
+      "validation_status": "sint?tica",
+      "priority": "alta",
+      "experiment": "H01-01"
+    },
+    {
+      "id": "H02",
+      "volume": "02",
+      "document": "TradingIA_Volumen_2_Atlas_de_Velas_Japonesas.pdf",
+      "pdf_pages": "1-14",
+      "original_sources": [
+        "TA-Lib; StockCharts; Orqu?n-Serrano 2020"
+      ],
+      "definition": "Doce patrones visuales",
+      "proposed_rule": "Reglas geom?tricas y contexto previo",
+      "required_variables": "cuerpo, mechas, color, cierre",
+      "technical_dependencies": "ROI estable; anotaciones",
+      "current_module": "patterns.py",
+      "implementation_status": "parcial",
+      "validation_status": "sint?tica limitada",
+      "priority": "alta",
+      "experiment": "H02-01"
+    },
+    {
+      "id": "H03",
+      "volume": "03",
+      "document": "TradingIA_Volumenes_03_al_10.pdf",
+      "pdf_pages": "1-2",
+      "original_sources": [
+        "Osler 2000, 2003; Lo et al. 2000"
+      ],
+      "definition": "Pivotes y zonas",
+      "proposed_rule": "Confirmar pivote solo en i+k, agrupar por ATR",
+      "required_variables": "OHLC cerrado, k, ATR",
+      "technical_dependencies": "hist?rico causal",
+      "current_module": "observations.py",
+      "implementation_status": "pendiente",
+      "validation_status": "sin prueba",
+      "priority": "alta",
+      "experiment": "H03-01"
+    },
+    {
+      "id": "H04",
+      "volume": "04",
+      "document": "TradingIA_Volumenes_03_al_10.pdf",
+      "pdf_pages": "3-4",
+      "original_sources": [
+        "Moskowitz et al. 2012; TA-Lib; Orqu?n-Serrano 2020"
+      ],
+      "definition": "Indicadores causales",
+      "proposed_rule": "Retornos, EMA, RSI, ATR con calentamiento",
+      "required_variables": "OHLC cerrado, par?metros",
+      "technical_dependencies": "feed y c?lculos validados",
+      "current_module": "chart_analysis.py",
+      "implementation_status": "bloqueado",
+      "validation_status": "sin prueba",
+      "priority": "alta",
+      "experiment": "H04-01"
+    },
+    {
+      "id": "H05",
+      "volume": "05",
+      "document": "TradingIA_Volumenes_03_al_10.pdf",
+      "pdf_pages": "5-6",
+      "original_sources": [
+        "IQ Option blog; SEC/CFTC; Wangchailert y Paireekreng 2025"
+      ],
+      "definition": "Identidad y referencia a 30 s",
+      "proposed_rule": "Comparar capturas con anotaci?n y referencia exacta al horizonte",
+      "required_variables": "instrument_id, OTC, modalidad, timeframe, captura UTC, quote_source",
+      "technical_dependencies": "identificaci?n independiente; reloj sincronizado; ticks u OCR verificado; timestamps causales y referencia de precio siguen pendientes",
+      "current_module": "main.py, lab_store.py",
+      "implementation_status": "parcial",
+      "validation_status": "pruebas sint?ticas de contexto manual; sin validaci?n real",
+      "priority": "cr?tica",
+      "experiment": "H05-01"
+    },
+    {
+      "id": "H06",
+      "volume": "06",
+      "document": "TradingIA_Volumenes_03_al_10.pdf",
+      "pdf_pages": "7-8",
+      "original_sources": [
+        "Chrome tabCapture/offscreen; OpenCV inRange; Mersal et al. 2025"
+      ],
+      "definition": "Segmentaci?n y calibraci?n",
+      "proposed_rule": "ROI, velas y ejes; abstenci?n sin escala fiable",
+      "required_variables": "frame_id, timestamp, ROI, bbox, escala, etiquetas",
+      "technical_dependencies": "banco sint?tico OHLC y capturas demo etiquetadas; OCR y banco de etiquetas siguen pendientes",
+      "current_module": "vision.py, tracking.py",
+      "implementation_status": "parcial",
+      "validation_status": "calibraci?n sint?tica de tres etiquetas; sin validaci?n real",
+      "priority": "cr?tica",
+      "experiment": "H06-01"
+    },
+    {
+      "id": "H07",
+      "volume": "07",
+      "document": "TradingIA_Volumenes_03_al_10.pdf",
+      "pdf_pages": "9-10",
+      "original_sources": [
+        "Gu et al. 2020; Mersal et al. 2025; scikit-learn TimeSeriesSplit"
+      ],
+      "definition": "Modelo congelado",
+      "proposed_rule": "Comparar baseline y modelo complejo sin fuga",
+      "required_variables": "dataset, etiquetas, features causales",
+      "technical_dependencies": "dataset versionado; partici?n por sesi?n",
+      "current_module": "ninguno",
+      "implementation_status": "pendiente",
+      "validation_status": "sin prueba",
+      "priority": "media",
+      "experiment": "H07-01"
+    },
+    {
+      "id": "H08",
+      "volume": "08",
+      "document": "TradingIA_Volumenes_03_al_10.pdf",
+      "pdf_pages": "11-12",
+      "original_sources": [
+        "Bailey et al. 2017; Brier 1950; scikit-learn TimeSeriesSplit"
+      ],
+      "definition": "Replicabilidad y backtesting",
+      "proposed_rule": "Walk-forward purgado, baseline, incertidumbre",
+      "required_variables": "eventos, labels, splits, m?tricas",
+      "technical_dependencies": "referencias fiables; protocolo predefinido",
+      "current_module": "lab_store.py",
+      "implementation_status": "pendiente",
+      "validation_status": "sin prueba",
+      "priority": "alta",
+      "experiment": "H08-01"
+    },
+    {
+      "id": "H09",
+      "volume": "09",
+      "document": "TradingIA_Volumenes_03_al_10.pdf",
+      "pdf_pages": "13-14",
+      "original_sources": [
+        "Gama et al. 2014; Bifet y Gavald? 2007"
+      ],
+      "definition": "Memoria y drift",
+      "proposed_rule": "Guardar evidencia, etiquetas, versiones y candidatos sin sobrescritura",
+      "required_variables": "observaciones, etiquetas, versiones, ventanas",
+      "technical_dependencies": "esquema auditable y datos de control",
+      "current_module": "lab_store.py",
+      "implementation_status": "parcial",
+      "validation_status": "sint?tica limitada",
+      "priority": "media",
+      "experiment": "H09-01"
+    },
+    {
+      "id": "H10",
+      "volume": "10",
+      "document": "TradingIA_Volumenes_03_al_10.pdf",
+      "pdf_pages": "15-16",
+      "original_sources": [
+        "SEC/CFTC; Orqu?n-Serrano 2020"
+      ],
+      "definition": "Riesgo educativo",
+      "proposed_rule": "E=p*r-(1-p) con supuestos expl?citos",
+      "required_variables": "p hipot?tica, pago neto, costes, empates",
+      "technical_dependencies": "contrato verificable; simulaci?n aislada",
+      "current_module": "ninguno",
+      "implementation_status": "pendiente",
+      "validation_status": "sin prueba",
+      "priority": "media",
+      "experiment": "H10-01"
+    }
+  ]
+}

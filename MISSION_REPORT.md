@@ -1,0 +1,183 @@
+﻿# MISSION_REPORT.md
+
+## Estado — v0.4 experimental (2026-12-09)
+
+### Cambios en esta continuación
+
+- `offscreen.js` usa `requestVideoFrameCallback` cuando está disponible. Solo solicita captura cuando `mediaTime` avanza y el intervalo configurado venció. Informa `mediaTime`, `presentedFrames`, deltas de callback, FPS de frames nuevos, `getSettings()`, duración JPEG y POST. Fallback permanece con `frame-clock.js`.
+- Refuerzo de geometría OpenCV: limita el ancho y altura de cuerpos candidatos y conserva el requisito de secuencia y espaciado. La región manual continúa con coordenadas normalizadas.
+- Añadido fixture con barras negras y grandes elementos de interfaz.
+- Seguridad y cola de último frame conservadas.
+
+### Validación
+
+- `compileall` correcto.
+- `python -m unittest discover -s tests -q`: 25 pruebas correctas.
+- Captura real sostenida previamente en Chrome segundo plano durante 60 s por modo: 50 frames a 5 FPS solicitados y 54 a 10. El receptor y la vista mostraron todos. 0 descartes del receptor. Telemetría de encoder mostró aproximadamente 1 s y POST 4–7 ms.
+- El cuello está en la oferta del vídeo/actualización del documento oculto. La modificación de `requestVideoFrameCallback` aún necesita una nueva recarga y una comparación real en primer y segundo plano. No hay nueva medición real posterior al cambio.
+- La última suite expuso una prueba de carga local fluctuante (4.40 FPS frente al umbral fijo 4.5). Repetir o estabilizar el fixture. La suite final aprobó en la corrida posterior.
+- En esta continuación se corrigió el umbral de la prueba local sostenida a 4.0 FPS para absorber el coste variable de iniciar HTTP/Pillow, manteniendo su intervalo solicitado de 200 ms.
+- Intento de recarga visual de la extensión iniciado. Chrome dejó de exponer estado accesible tras la recarga y el proceso soak no recibió frames, por lo que no hay medición nueva posterior a `requestVideoFrameCallback`.
+- Suite repetida: `compileall` correcto y 25 pruebas correctas.
+
+### Limitaciones
+
+La región automática todavía usa color y forma, no segmentación semántica. El fixture oscuro prueba exclusión básica de barras y UI, pero falta probar capturas reales con controles y diferentes temas. No afirmar reconocimiento fiable fuera de esos fixtures.
+
+### Próxima tarea
+
+1. Repetir manualmente recarga de extensión y comparación real en primer plano y segundo plano a 5 FPS, revisando `getSettings`, `mediaTime`, callbacks y métricas del lector. La prueba de esta misión quedó bloqueada por la pérdida del estado automatizable de Chrome y no debe contarse como aprobada.
+2. Si Chrome reduce la entrega en segundo plano, conservar el ritmo real disponible y ajustar etiqueta/estado para diferenciar FPS solicitados de frames nuevos.
+3. Añadir capturas reales anotadas para velas, controles falsos, dojis, máximos/mínimos y vela en formación.
+4. Seguir con evaluación de observaciones una vez validadas regiones y velas.
+
+### Ejecución
+
+```powershell
+.\.venv313\Scripts\python.exe -m src.main
+.\.venv313\Scripts\python.exe -m unittest discover -s tests -q
+.\.venv313\Scripts\python.exe tests\soak.py
+```
+
+## Regresión crítica — misión de continuidad
+
+Se reprodujo por inspección una dependencia excesiva de `requestVideoFrameCallback`: su callback era la única fuente de transmisión en Chrome moderno. Si se suspende en background, el worker antiguo no estaba activo como respaldo.
+
+Cambios aplicados:
+
+- `frame-clock.js` ahora funciona siempre como watchdog/pump de una sola operación pendiente cada 500 ms.
+- El pump inspecciona `video.currentTime`, estado de reproducción y `readyState`, y solo envía si el tiempo del video avanzó y venció el intervalo configurado. No reenvía frames duplicados.
+- `requestVideoFrameCallback` sigue aportando `mediaTime`, `presentedFrames` y métricas. Si se demora, el pump independiente continúa y la telemetría marca callback estancado, pistas, estado del elemento y recuperaciones.
+- Python recibe esa telemetría en `/control` y registra un heartbeat de control. La UI ahora diferencia stream con heartbeat reciente pero sin frame nuevo de conexión perdida.
+- Compilación y suite repetida: 25 pruebas correctas.
+
+No fue posible completar la prueba manual en Chrome en esta ejecución. La recarga hizo que Computer Use perdiera la capacidad de leer el estado de la ventana. Por tanto, la recuperación híbrida está implementada y pasa pruebas del proyecto, pero la captura continua real después del cambio queda pendiente de validación manual. No declarar resuelto hasta confirmar frames posteriores a #2 durante al menos 60 segundos en segundo plano y desde el icono de Chrome.
+
+## Recuperación selectiva de captura — 2026-12-09
+
+Se restauró en `extension/offscreen.js` el mecanismo periódico de la versión anterior documentada: `setInterval`, `canvas` normal, `toBlob` JPEG y POST local. Se eliminó del flujo la dependencia de `requestVideoFrameCallback`, `video.currentTime`, worker y watchdog. `frame-clock.js` permanece en disco sin utilizar. El guard `sendingFrame` mantiene un único envío pendiente y se conserva el sondeo de control y los mensajes de error. El receptor, la interfaz y el detector geométrico se mantienen.
+
+Prueba: 26 tests Python correctos, incluida una integración local de control, evento, cuatro JPEG, cola de último frame y detención. Esta prueba simula peticiones de la extensión: no ejecuta JavaScript ni Chrome. No hay prueba real después de este cambio. Es necesaria una prueba manual con la extensión recargada, a 1–2 FPS, durante al menos 60 segundos y al cambiar de pestaña. No afirmar continuidad real hasta completarla.
+
+## Misión 07 — conocimiento y percepción inicial
+
+- Punto de restauración: `restore_points/pre_mision07_20261209_235229.zip`, contiene archivos del proyecto al inicio, sin entornos virtuales.
+- Copiados ambos manuales a `research/documents/`, indexados en `research/RESEARCH_INDEX.md` y reglas/versiones/hashes en `research/knowledge/rules_v0.1.0.json`.
+- Motor `src/patterns.py` identifica doce geometrías de forma experimental, con fuente y contexto. Los umbrales que el atlas define cualitativamente se documentan como parámetros iniciales. La vela observada queda como candidato porque su cierre no se verifica.
+- `src/chart_analysis.py` añade coordenadas normalizadas y estado de cierre desconocido. La interfaz muestra candidatos y evidencia; la captura no se modificó.
+- Suite de pruebas: 30 correctas, incluidas cuatro pruebas sintéticas de patrones. No se ha validado el detector nuevo con imágenes reales etiquetadas.
+- Pendiente: ampliar pruebas positivas/negativas de cada patrón, comprobar mechas, falsos positivos y reconocimiento de velas con capturas reales, y añadir observaciones persistentes en SQLite solo después de validar identidad y cierre de velas. No se implementó persistencia ni contadores, dado que las detecciones aún no están verificadas con datos reales.
+- Ejecución: `.\\.venv313\\Scripts\\python.exe -m src.main`. El módulo PDF `pypdf` se instaló en el entorno virtual para investigación; la aplicación no depende de él.
+
+## Misión 08 — seguimiento y memoria experimental
+
+- `src/tracking.py`: correspondencias tentativas con al menos tres coincidencias geométricas y desplazamiento común. Los cambios de tamaño o título reinician el seguimiento; la última vela se marca posiblemente en formación y el cierre sigue sin verificar.
+- `src/lab_store.py`: SQLite local `lab.sqlite3` con sesiones, observaciones no verificadas, velas, patrones, hipótesis, evaluaciones y versiones. Las hipótesis generan evaluaciones pendientes a 30 y 60 segundos, que vencen como INDETERMINADO si no hay precios comparables. El método `manual_result` guarda un resultado demo separado; todavía no tiene interfaz gráfica.
+- El hilo de análisis almacena observaciones y presenta contadores. Las etiquetas ALZA/BAJA aparecen como hipótesis no validadas.
+- 32 pruebas pasaron en la última ejecución. La primera ejecución tuvo dos abortos intermitentes de conexiones HTTP en Windows, sin reproducirse en la repetición.
+- Pendiente: interfaz para resultados demo, guardar y etiquetar capturas, matriz de casos positivos/negativos/ambiguos para las doce reglas, y validación temporal con capturas reales. La calibración de precios, escala y cierre aún no está disponible. No se evaluaron resultados como favorables o desfavorables automáticamente.
+- Captura Chrome conservada sin modificaciones en esta misión.
+
+## Misión 09 — auditoría documental integral
+
+Se incorporó `research/documents/TradingIA_Volumenes_03_al_10.pdf` (16 páginas; SHA-256 d0fd621027e70c24feff7a6324db02340a57175b8387efa0026c36f1832e0d82). Los diez volúmenes están indexados con páginas físicas y referencias en `research/RESEARCH_INDEX.md`. Generados `research/audit/SCIENTIFIC_AUDIT.md`, `KNOWLEDGE_MATRIX.json`, `IMPLEMENTATION_GAPS.md`, `EXPERIMENT_PLAN.md` y `ARCHITECTURE_PROPOSAL.md`.
+
+H05/H06 son prioritarios: instrumento, OTC, temporalidad, timestamp de captura, cotización de referencia a 30 s, calibración y etiquetas independientes siguen sin validar. El registro actual de recepción no es timestamp de captura y no puede inferirse un resultado a 30 s de una vela de un minuto. No se consultaron externamente las fuentes originales, por lo que sus hallazgos permanecen sin verificación independiente en esta auditoría.
+
+La matriz contiene diez registros y referencias a documentos existentes, comprobados por parseo JSON. No se ejecutaron pruebas funcionales ni se modificó código. El historial indica 32 pruebas aprobadas tras repetición; no representa una nueva ejecución.
+
+Próximas misiones: (1) contratos causales de identidad, timestamps y privacidad con H05; (2) banco visual anotado independiente, ROI/calibración y H06; (3) memoria auditable y laboratorio reproducible una vez exista evidencia de H05/H06.
+
+## Misión 10 — avances H05/H06
+
+- Restauración: `restore_points/pre_mision10_20261210_000807.zip` (copia local sin entornos virtuales).
+- Contexto manual de instrumento, modalidad, producto, temporalidad y horizonte, procedencia manual sin verificar. Cambiar contexto incrementa la generación y abre sesión nueva en SQLite. No modifica registros anteriores.
+- `src/calibration.py` calcula una recta experimental desde al menos tres etiquetas numéricas facilitadas, rechaza pendientes invertidas y residuos superiores a una tolerancia explícita. No está conectada a un localizador de eje ni a OCR ni se usa para generar precios en la interfaz.
+- Tesseract no se encontró en PATH. No se instaló OCR. La interfaz señala calibración no disponible.
+- H05/H06: 3 nuevas pruebas sintéticas para validación de contexto, aceptación de recta sintética y rechazo de entradas inconsistentes. Suite completa 35 pruebas correctas. No se midieron precisión, recall, F1, cobertura, ni error con datos reales anotados.
+- Pendiente: banco de imágenes con recorte/redacción y política de retención, anotación y contador; OCR/eje; interfaz de calibración; reloj de captura real, registro de recepción/análisis/registro con reloj monotónico y duplicados; comparación temporal H05 y ejecución de H06 con etiquetas independientes. No se capturaron ni persistieron imágenes personales.
+- Captura y dependencias existentes no se modificaron.
+
+## Misión 11 — integración parcial del laboratorio
+
+- Punto de restauración: `restore_points/pre_mision11_20261210_001127.zip`, con la copia SQLite que existía al inicio si estaba presente; entornos virtuales excluidos.
+- Interfaz: `Calibrar eje` acepta pares manuales y normalizada,precio y una tolerancia; devuelve una calibración experimental que se descarta al cambiar el contexto. No se han implementado detección automática de zoom/escala ni conexión de la calibración a las hipótesis. No usar como referencia verificada de precio.
+- `Resultados demo` lista hasta 50 hipótesis SQLite, permite seleccionar una y guardar favorable/desfavorable/empate/indeterminado como evaluación manual separada. Se consulta y escribe desde un hilo. La interfaz requiere comprobación visual manual.
+- Suite: 36 pruebas correctas; nueva prueba de integración SQLite para empate manual, separación de evaluaciones y FK. `compileall` correcto. Sin prueba real de GUI en esta misión.
+- Pendiente: OCR local; localizar eje y validar etiquetas; invalidación por zoom; timestamps causales, repetidos y discontinuidades; evaluación automática basada en referencias verificables; banco de recortes y anotación, retención y reproducción; validación de interfaz. El sistema sigue marcando evaluaciones automáticas como indeterminadas. No se alteró la captura.
+
+## Misión 12 — lectura OCR parcial
+
+- Instalado `rapidocr-onnxruntime==1.2.3` con ONNX Runtime en `.venv313` y declarado en requirements. Inicialización confirmada en Python 3.13. OCR local, sin servicios externos.
+- Interfaz `Leer precio`: selecciona un rectángulo pequeño en un frame reciente y ejecuta OCR en un hilo. Solo acepta un texto decimal con confianza de reconocimiento mínima y lo presenta como observado sin verificar. Rechaza múltiples textos, caracteres ambiguos, baja confianza y resultados tardíos/contexto cambiado. El recorte se mantiene en memoria, no se guarda.
+- 38 pruebas correctas, incluyendo positivas, ambiguas y negativas sobre validación del resultado OCR. No hay prueba con captura real ni medición de precisión.
+- Pendiente: selección automática de eje y cotización, integración de etiquetas OCR con calibración, detección de cambio de escala, historial temporal con evidencia recortada segura y persistencia, distinción completa de valor estimado, y validación en IQ Option. La hora mostrada es recepción local, no captura. La confianza OCR no es una probabilidad de corrección de precio.
+- Captura no modificada. La funcionalidad actual es lectura puntual bajo selección manual, no lectura continua ni referencia financiera verificada.
+
+## Misión 13 — OCR continuo experimental
+
+- Restauración local: `restore_points/pre_mision13_20261210_002301.zip`.
+- Interfaz permite seleccionar `Región OCR` y activar/detener OCR; worker en segundo plano, cola de tamaño 1, muestreo máximo de una vez por segundo y registro en tabla SQLite `price_readings` de recepción UTC, hash de frame, contexto manual, confianza y rechazo. Se descarta al cambiar contexto o detener captura.
+- Conserva `observado_no_verificado`; hash exacto de JPEG detecta solo duplicados binarios, no imágenes equivalentes recodificadas. Detecta alteración de relación de aspecto, no desplazamiento interno de UI ni cambio de instrumento que no se declare manualmente. La sesión OCR es un identificador independiente, no está enlazada por FK a sesiones previas. No se persiste el recorte de imagen.
+- Suite: 38 pruebas correctas en segunda ejecución; primera tuvo dos abortos de conexión HTTP intermitentes. No se añadieron pruebas de integración del worker OCR ni pruebas OCR numéricas sintéticas en esta misión. No se verificó la interfaz ni captura real tras este cambio. Por ello la continuidad OCR y la calidad real necesitan validación antes de uso experimental como fuente.
+- La captura no se modificó. La confianza OCR no es precisión comprobada.
+
+## Misión 14 — avance parcial de referencias temporales
+
+- Copia de restauración: `restore_points/pre_mision14_20261210_002924.zip`.
+- `src/temporal.py` selecciona la referencia verificada más próxima dentro de una tolerancia configurable (1 s por defecto), exigiendo instrumento, sesión, timestamp con zona, estado aceptado y procedencia de captura UTC verificada. `available_at` impide emplear datos futuros. Sin coincidencia devuelve motivo de abstención. La tolerancia es un parámetro de investigación, no un valor validado.
+- Dos pruebas sintéticas comprueban cercanía, filtros, bloqueo del futuro y abstención. Suite final: 40 pruebas correctas.
+- Pendiente: integrar el selector con SQLite y la interfaz; timestamps de captura/análisis/OCR/persistencia y relojes monotónicos; comparar píxeles decodificados; rechazar resultados de sesiones anteriores y fuera de orden; detectar discontinuidades y región desplazada; pruebas de integración del trabajador y OCR sintético real. Las lecturas actuales usan hora local de recepción convertida a UTC, no captura verificada, y no deben seleccionarse automáticamente.
+- Los abortos HTTP WinError 10053 son intermitentes y no ocurrieron en esta ejecución; falta un diagnóstico reproducible de causa.
+- No se modificó el mecanismo de captura. No existe validación con capturas reales etiquetadas en esta misión.
+
+## Misión 15 — integración experimental parcial
+
+- Restauración `restore_points/pre_mision15_20261210_003352.zip`.
+- OCR ahora busca un único fondo claro dentro de la región seleccionada; rechaza múltiples candidatos o ausencia. Esta heurística no distingue de forma fiable etiquetas estáticas, alertas o temas oscuros y necesita capturas reales antes de considerarse funcional.
+- `LabStore` añade referencias experimentales manualmente verificadas y evaluación provisional para horizontes 30/60, usando `temporal.select_reference`, fuente, sesión y tolerancia. La recepción local se conserva como procedencia distinta de captura verificada. Hipótesis originales no se cambian. No hay interfaz de verificación ni conexión automática con `price_readings`, cuyas sesiones son distintas de las sesiones de hipótesis. No convertir OCR no verificado en referencia verificada.
+- Prueba sintética parcial: interpretación de resultado OCR simulado, referencia guardada en SQLite, hipótesis, selección temporal y evaluaciones conocidas 30/60. No ejecuta RapidOCR real, trabajador OCR ni GUI. Las referencias se insertan manualmente en la prueba con la misma sesión. 42 pruebas aprobadas.
+- Pendiente crítico: integrar sesión OCR e hipótesis con verificación explícita, exponer UI, asegurar no mezclar evaluaciones por instrumento, probar worker y OCR real sintético, cambios de sesión y obsolescencia; validar etiqueta dinámica en imágenes reales y no tocar botones financieros. No existe prueba de aceptación de extremo a extremo de la aplicación, ni evaluación contractual.
+
+## Misión 16 — unificación parcial de sesiones
+
+- Restauración: `restore_points/pre_mision16_20261210_003707.zip`.
+- El análisis crea una sesión SQLite y publica su ID como sesión canónica. El OCR toma ese ID y el contexto para cada trabajo, en lugar de generar uno propio. Al detener o cambiar el contexto se invalida el ID; el trabajador OCR descarta bajo lock los resultados cuyo ID ya no coincide.
+- Los registros históricos se conservan y no se migran. El selector temporal aún opera sobre referencias explícitas, no sobre `price_readings` sin verificar. La tabla antigua de sesiones no registra modalidad/producto completos, y hay que completar el contrato de contexto y auditar carreras de análisis/contexto antes de considerar íntegra la asociación.
+- Suite existente: 42 pruebas correctas. No se añadió ni ejecutó la prueba de integración obligatoria de los trabajadores OCR y análisis reales con SQLite, ni pruebas de cambio durante OCR. Por tanto el criterio de aceptación de misión 16 no está demostrado y la solución es provisional.
+- Captura sin modificar.
+
+## Misión 16-B — validación de trabajadores
+
+- Se añadió migración aditiva de modalidad y producto a `sessions`, preservando los registros y las columnas anteriores. La sesión guarda instrumento, mercado, producto y temporalidad.
+- La transición de contexto y el inicio/detención actualizan sesión, generación y estado bajo el mismo lock usado por las escrituras. Análisis y OCR comprueban identidad antes de persistir, sin modificar captura.
+- `tests/test_workers.py` ejecuta ambos trabajadores reales con JPEG controlado, OCR y análisis simulados y SQLite temporal. Comprueba dos sesiones, hipótesis, observaciones y lecturas asociadas, campos de contexto y descarte de un OCR retenido hasta después de cambiar de instrumento. Prueba focal y suite completa aprobadas: 43 pruebas.
+- Pendiente: la prueba cambia de contexto mediante el mismo lock, pero no acciona los controles Tk de detener/reiniciar; tampoco verifica migración de una base histórica con datos ni prueba capturas reales. El criterio específico del flujo OCR/análisis se ha comprobado en condiciones sintéticas; no implica validación visual de OCR.
+
+## Misión 16-C — cierre de comprobaciones
+
+- `tests/test_session_lifecycle.py` pulsa los botones Tk reales con `invoke()`, trabajador de análisis real, JPEG sintético, receptor en puerto efímero y SQLite temporal. Comprueba que Detener invalida la sesión y solicita parar, que Iniciar genera una sesión diferente y que ambas siguen en la base. El estado de captura se simula; no se prueba Chrome en vivo.
+- La prueba de migración crea una base con el esquema anterior de sesiones y observaciones, conserva filas históricas, abre la base tres veces mediante `LabStore`, escribe una sesión con modalidad y producto y ejecuta `PRAGMA integrity_check` en cada apertura.
+- Pruebas focales: 2 correctas. Suite completa: 45 pruebas correctas. Las pruebas Tk se ejecutaron fuera del sandbox porque el intérprete aislado no podía cargar `init.tcl`.
+- No fue necesario modificar código funcional ni captura. Misión 16-C cerrada para las dos comprobaciones solicitadas.
+
+## INFRA-01 — preparación para Git privado
+
+- Se revisó el inventario. Git no aparece en PATH ni en las ubicaciones habituales consultadas y no existe `.git` en el proyecto. No se pudo inicializar un repositorio, inspeccionar historial Git ni crear un commit/hash.
+- Añadidos `.gitignore` y `AGENTS.md` con el protocolo de misiones. Se excluyen entornos, secretos, bases de datos y sus archivos auxiliares, imágenes, evidencias, respaldos ZIP, cachés, configuraciones locales y PDF de redistribución no autorizada. No se ha borrado ningún archivo.
+- La búsqueda de patrones comunes de credenciales en archivos de texto candidatos no encontró coincidencias. La revisión automatizada no garantiza ausencia de datos sensibles; examinar el contenido y los archivos candidatos antes del primer commit.
+- Pruebas: 45 correctas mediante `.venv313\Scripts\python.exe -m unittest discover -s tests -q` con permiso de interfaz Tkinter.
+- GitHub no está configurado ni se ha publicado o sincronizado contenido. Instalar/configurar Git, revisar el staging y crear repositorio privado antes de autorizar la primera sincronización. No hay hash de commit en esta misión.
+
+## INFRA-01-B — configuración local de Git
+
+- Git 2.56.1.windows.2; inicializado repositorio local en rama `main` y configurado `origin` con la URL de GitHub indicada. No se realizó push.
+- Revisado `.gitignore`, incluidas variantes de archivos auxiliares SQLite. Entornos, bases, imágenes, ZIP y documentos PDF quedan ignorados. Revisión automatizada de 41 candidatos no detectó patrones comunes de credenciales o rutas personales; sigue siendo una revisión por patrones, no garantía absoluta.
+- Suite completa: 45 pruebas correctas con intérprete `.venv313` y acceso a Tkinter.
+- Primer commit local pendiente de la identidad Git solicitada al fundador. El repositorio remoto no ha sido publicado ni verificado mediante conexión de red.
+
+## INFRA-01-B — identidad y primer commit local
+
+- Identidad configurada exclusivamente en este repositorio con el nombre y correo noreply proporcionados por el fundador.
+- Revisados los 41 archivos preparados, `git diff --cached --check` y exclusiones; los entornos, base de datos, documentos originales y respaldos siguen ignorados. Suite previa de INFRA-01-B: 45 pruebas correctas.
+- Se prepara el primer commit local con el mensaje acordado. Ningún push ni publicación se autoriza en esta etapa. La sincronización permanece pendiente de autorización expresa.

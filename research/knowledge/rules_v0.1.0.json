@@ -1,0 +1,122 @@
+{
+  "version": "0.1.0",
+  "sources": [
+    {
+      "file": "documents\\TradingIA_Manual_Cientifico_Velas_y_Trading.pdf",
+      "sha256": "7cfe3ab1701c63af1fad4ad5a4d4a4a665f534d781a91c44ecd9132fb5cd4a36",
+      "pages": 13
+    },
+    {
+      "file": "documents\\TradingIA_Volumen_2_Atlas_de_Velas_Japonesas.pdf",
+      "sha256": "c9249278a552ca893bf6807d94530bf416bba02ecc0310dc9a2f47df74ae167a",
+      "pages": 14
+    }
+  ],
+  "geometry": {
+    "body": "|C-O|",
+    "range": "H-L",
+    "upper_wick": "H-max(O,C)",
+    "lower_wick": "min(O,C)-L",
+    "ratios": "B/R, U/R, D/R si R>0",
+    "source": "manual_v1:p5; atlas_v1:p2",
+    "limitation": "El detector observa p?xeles y no obtiene precios OHLC."
+  },
+  "rules": [
+    {
+      "id": "doji",
+      "atlas_page": 3,
+      "geometry": "B/R ≤ 0.10",
+      "context": null,
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "peonza",
+      "atlas_page": 4,
+      "geometry": "B/R ≤ 0.35; U>B y D>B",
+      "context": null,
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "martillo",
+      "atlas_page": 5,
+      "geometry": "D≥2B; U≤B; B/R≤0.35",
+      "context": "descenso",
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "hombre_colgado",
+      "atlas_page": 5,
+      "geometry": "D≥2B; U≤B; B/R≤0.35",
+      "context": "ascenso",
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "martillo_invertido",
+      "atlas_page": 6,
+      "geometry": "U≥2B; D≤B; B/R≤0.35",
+      "context": "descenso",
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "estrella_fugaz",
+      "atlas_page": 6,
+      "geometry": "U≥2B; D≤B; B/R≤0.35",
+      "context": "ascenso",
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "marubozu_alcista",
+      "atlas_page": 4,
+      "geometry": "B/R≥0.90; color alcista",
+      "context": null,
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "marubozu_bajista",
+      "atlas_page": 5,
+      "geometry": "B/R≥0.90; color bajista",
+      "context": null,
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "envolvente_alcista",
+      "atlas_page": 6,
+      "geometry": "segundo cuerpo alcista cubre cuerpo bajista",
+      "context": "descenso",
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "envolvente_bajista",
+      "atlas_page": 7,
+      "geometry": "segundo cuerpo bajista cubre cuerpo alcista",
+      "context": "ascenso",
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "harami_alcista",
+      "atlas_page": 7,
+      "geometry": "cuerpo alcista pequeño dentro del bajista",
+      "context": "descenso",
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    },
+    {
+      "id": "harami_bajista",
+      "atlas_page": 7,
+      "geometry": "cuerpo bajista pequeño dentro del alcista",
+      "context": "ascenso",
+      "version": "0.1.0",
+      "parameter_note": "Umbrales .35, .90 y 0.5 son decisiones iniciales de implementaci?n donde el atlas usa t?rminos cualitativos."
+    }
+  ]
+}

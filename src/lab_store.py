@@ -1,0 +1,124 @@
+﻿"""SQLite storage for unverified experimental observations."""
+import json
+import sqlite3
+from datetime import datetime, timezone, timedelta
+from uuid import uuid4
+try:
+    from .temporal import select_reference
+except ImportError:
+    from temporal import select_reference
+
+
+def utcnow():
+    return datetime.now(timezone.utc).isoformat()
+
+class LabStore:
+    def __init__(self, path):
+        self.db = sqlite3.connect(path, timeout=3)
+        self.db.executescript('''
+        PRAGMA foreign_keys=ON;
+        CREATE TABLE IF NOT EXISTS engine_versions (version TEXT PRIMARY KEY, description TEXT);
+        CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, started_at TEXT NOT NULL, source TEXT, instrument TEXT, timeframe TEXT);
+        CREATE TABLE IF NOT EXISTS observations (id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id), observed_at TEXT NOT NULL, instrument TEXT, timeframe TEXT, quality TEXT, tracking TEXT, data_json TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS candles (observation_id TEXT NOT NULL REFERENCES observations(id), candle_id TEXT NOT NULL, closure TEXT, data_json TEXT NOT NULL, PRIMARY KEY(observation_id,candle_id));
+        CREATE TABLE IF NOT EXISTS pattern_events (id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id), candle_id TEXT NOT NULL, pattern_id TEXT NOT NULL, rule_version TEXT NOT NULL, observed_at TEXT NOT NULL, status TEXT, data_json TEXT NOT NULL, UNIQUE(session_id,candle_id,pattern_id,rule_version));
+        CREATE TABLE IF NOT EXISTS hypotheses (id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id), observation_id TEXT NOT NULL REFERENCES observations(id), created_at TEXT NOT NULL, direction TEXT NOT NULL, engine_version TEXT NOT NULL, data_json TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS evaluations (id TEXT PRIMARY KEY, hypothesis_id TEXT NOT NULL REFERENCES hypotheses(id), horizon_seconds INTEGER, due_at TEXT, evaluated_at TEXT, kind TEXT NOT NULL, outcome TEXT NOT NULL, reason TEXT, UNIQUE(hypothesis_id,horizon_seconds,kind));
+        CREATE TABLE IF NOT EXISTS experimental_references (id TEXT PRIMARY KEY, session_id TEXT NOT NULL, instrument TEXT NOT NULL, timestamp TEXT NOT NULL, clock_source TEXT NOT NULL, status TEXT NOT NULL, verification TEXT NOT NULL, price REAL NOT NULL, source TEXT NOT NULL);
+        ''')
+        columns = {row[1] for row in self.db.execute('PRAGMA table_info(sessions)')}
+        for column in ('market', 'product'):
+            if column not in columns:
+                self.db.execute(f'ALTER TABLE sessions ADD COLUMN {column} TEXT')
+        self.db.execute('INSERT OR IGNORE INTO engine_versions VALUES (?,?)', ('visual-demo-0.1','Observación visual experimental'))
+        self.db.commit()
+
+    def start_session(self, source='', instrument=None, timeframe=None, market=None, product=None):
+        sid=uuid4().hex
+        self.db.execute('INSERT INTO sessions (id,started_at,source,instrument,timeframe,market,product) VALUES (?,?,?,?,?,?,?)',
+                        (sid,utcnow(),source,instrument,timeframe,market,product))
+        self.db.commit()
+        return sid
+
+    def record(self, session, result, tracking, title='', timeframe=None, instrument=None):
+        oid=uuid4().hex; now=utcnow()
+        data=json.dumps(result,ensure_ascii=False)
+        with self.db:
+            self.db.execute('INSERT INTO observations VALUES (?,?,?,?,?,?,?,?,0)',
+                (oid,session,now,instrument,timeframe,result.get('quality'),tracking['status'],data))
+            for c in tracking['candles']:
+                self.db.execute('INSERT INTO candles VALUES (?,?,?,?)',(oid,c['id'],c.get('closure'),json.dumps(c,ensure_ascii=False)))
+            if tracking['candles']:
+                cid=tracking['candles'][-1]['id']
+                for p in result.get('patterns',[]):
+                    if p['estado'] == 'candidato':
+                        self.db.execute('INSERT OR IGNORE INTO pattern_events VALUES (?,?,?,?,?,?,?,?)',
+                            (uuid4().hex,session,cid,p['id'],p['version'],now,p['estado'],json.dumps(p,ensure_ascii=False)))
+        return oid
+
+    def create_hypothesis(self, session, observation, report):
+        hid=uuid4().hex; now=datetime.now(timezone.utc)
+        with self.db:
+            self.db.execute('INSERT INTO hypotheses VALUES (?,?,?,?,?,?,?)',
+                (hid,session,observation,now.isoformat(),report['state'],report['version'],json.dumps(report,ensure_ascii=False)))
+            for horizon in (30,60):
+                self.db.execute('INSERT INTO evaluations VALUES (?,?,?,?,?,?,?,?)',
+                    (uuid4().hex,hid,horizon,(now+timedelta(seconds=horizon)).isoformat(),None,'visual','PENDIENTE',None))
+        return hid
+
+    def expire_due(self):
+        with self.db:
+            self.db.execute("UPDATE evaluations SET outcome='INDETERMINADO',evaluated_at=?,reason=? WHERE kind='visual' AND outcome='PENDIENTE' AND due_at<=?",
+                (utcnow(),'No hay escala y correspondencia de precio verificadas.',utcnow()))
+
+    def manual_result(self, hypothesis, outcome, note):
+        if outcome not in ('favorable','desfavorable','empate','indeterminado'):
+            raise ValueError('Resultado demo inválido')
+        with self.db:
+            self.db.execute('INSERT INTO evaluations VALUES (?,?,?,?,?,?,?,?)',
+                (uuid4().hex,hypothesis,None,None,utcnow(),'demo_manual',outcome,note))
+
+    def add_reference(self, session, instrument, timestamp, price, source, clock_source='recepcion_utc_local'):
+        import math
+        stamp = datetime.fromisoformat(timestamp)
+        if not session or not instrument or not source or stamp.tzinfo is None or not math.isfinite(price) or price <= 0:
+            raise ValueError('Referencia incompleta')
+        if clock_source not in ('captura_utc_verificada', 'recepcion_utc_local'):
+            raise ValueError('Reloj inválido')
+        rid = uuid4().hex
+        with self.db:
+            self.db.execute('INSERT INTO experimental_references VALUES (?,?,?,?,?,?,?,?,?)',
+                (rid,session,instrument,timestamp,clock_source,'aceptado','verificado',price,source))
+        return rid
+
+    def evaluate_experiment(self, hypothesis_id, instrument, horizon, now, tolerance=1.0):
+        if horizon not in (30,60) or now.tzinfo is None:
+            raise ValueError('Horizonte o reloj inválido')
+        row = self.db.execute('SELECT session_id,created_at,direction FROM hypotheses WHERE id=?',(hypothesis_id,)).fetchone()
+        if not row: raise ValueError('Hipótesis inexistente')
+        session, created, direction = row
+        start = datetime.fromisoformat(created)
+        target = start + timedelta(seconds=horizon)
+        if now < target: return {'status':'pendiente','reason':'Horizonte no alcanzado'}
+        columns = ('id','session_id','instrument','timestamp','clock_source','status','verification','price','source')
+        refs = [dict(zip(columns, r)) for r in self.db.execute('SELECT * FROM experimental_references WHERE session_id=? AND instrument=?',(session,instrument))]
+        first = select_reference(refs,start,session,instrument,tolerance,available_at=start,allow_local=True)
+        later = select_reference(refs,target,session,instrument,tolerance,available_at=now,allow_local=True)
+        reason = 'Referencia inicial o posterior no disponible o no comparable'
+        outcome = 'INDETERMINADO'
+        if first['status']=='disponible' and later['status']=='disponible':
+            a, b = first['reading'], later['reading']
+            if a['clock_source']==b['clock_source'] and a['source']==b['source']:
+                delta=b['price']-a['price']
+                outcome='EMPATE' if delta==0 else ('FAVORABLE' if (delta>0)==(direction=='ALZA') else 'DESFAVORABLE')
+                reason=f"Movimiento visual provisional; referencias {a['id']} y {b['id']}; no es resultado contractual."
+        with self.db:
+            self.db.execute('INSERT OR IGNORE INTO evaluations VALUES (?,?,?,?,?,?,?,?)',
+                (uuid4().hex,hypothesis_id,horizon,target.isoformat(),now.isoformat(),'visual_provisional',outcome,reason))
+        return {'status':outcome,'reason':reason}
+
+    def counts(self):
+        return (self.db.execute('SELECT COUNT(*) FROM observations').fetchone()[0],
+                self.db.execute("SELECT COUNT(*) FROM evaluations WHERE outcome='INDETERMINADO'").fetchone()[0])
+
+    def close(self): self.db.close()

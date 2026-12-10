@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "IQ Option Visual Reader Capture",
+  "version": "0.3.0",
+  "description": "Transmite vídeo de la pestaña activa al lector local.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0KB77THClbZmMSUA7tXVN0EbhMqa8sHVHhgGkwnNwRS0kbj6kZv+56CSDYMLn/ZsvhA995AVNcFHHck+fhvsf+5j22oazCrO1BPx+84hkK7w5LfZczme1ZrwpiPbHvF8OfovhNW1c2AXKPaDIsxlXRofIkEFVqnA3d3FYqZSAxQWmROxmUpTSeR3L5iQueHtOFynWiyk0xdnzNyXM8p/pwhPNJOs5rQ1FahWbw8KKGklL7AAw4jcw4+PmJAGna+cg1PfTZKDjx/2AGs1/sPYKMjizGSYu6lMeVzos6+3HAssUR9pCmHeKvYI609r2s65h49AfhuSwlS9UZQ3ShVccQIDAQAB",
+  "permissions": [
+    "activeTab",
+    "tabCapture",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Capturar esta pestaña para IQ Option Visual Reader"
+  }
+}
