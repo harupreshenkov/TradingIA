@@ -1,0 +1,71 @@
+{
+  "status": "incompleto",
+  "criteria": {
+    "valid_exact_min": 0.9,
+    "incorrect_accepted_max": 0,
+    "negative_accepted_max": 0,
+    "preferred_p95_ms": 500
+  },
+  "candidates": [
+    {
+      "engine": "RapidOCR 1.2.3",
+      "split": "final",
+      "initialization_ms": 511.1,
+      "valid": 70,
+      "negative": 30,
+      "exact": 13,
+      "incorrect_accepted": 0,
+      "negative_accepted": 0,
+      "rejected_valid": 57,
+      "median_ms": 1640.9,
+      "p95_ms": 2170.5,
+      "memory": "no medido",
+      "status": "medido",
+      "qualification": "conjunto sint?tico sin validaci?n real"
+    },
+    {
+      "engine": "Tesseract",
+      "status": "no medido",
+      "reason": "No est? instalado ni en PATH."
+    },
+    {
+      "engine": "OpenCV plantillas",
+      "status": "no medido",
+      "reason": "Banco de plantillas y pipeline independientes pendientes."
+    },
+    {
+      "engine": "PaddleOCR",
+      "status": "no medido",
+      "reason": "No instalado; compatibilidad y coste sin evaluar."
+    }
+  ],
+  "limitations": [
+    "Memoria no medida",
+    "La suite se ejecut? parcialmente en paralelo y afect? las primeras 10 muestras",
+    "Arial com?n en desarrollo y test; im?genes distintas, generalizaci?n limitada",
+    "No hay capturas reales etiquetadas",
+    "Tesseract: desarrollo solo con v?lidos; Arial y contenido sint?tico; no prueba real."
+  ],
+  "tesseract": {
+    "engine": "tesseract v5.5.3.20260724",
+    "split": "final",
+    "configuration": {
+      "psm": 7,
+      "language": "eng",
+      "min_confidence": 85.0,
+      "whitelist": null,
+      "note": "No whitelist: preserve invalid characters for rejection."
+    },
+    "initialization_process_ms": 37.8,
+    "memory": "not measured",
+    "valid": 70,
+    "negative": 30,
+    "exact": 69,
+    "incorrect_accepted": 0,
+    "rejected_valid": 1,
+    "negative_accepted": 3,
+    "median_ms": 178.85,
+    "p95_nearest_rank_ms": 214.9
+  },
+  "tesseract_status": "benchmark completo; motor no aprobado"
+}

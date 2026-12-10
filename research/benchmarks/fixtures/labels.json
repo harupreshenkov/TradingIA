@@ -1,0 +1,1352 @@
+[
+  {
+    "file": "legacy\\000.png",
+    "split": "legacy",
+    "expected": "10.1370",
+    "input_text": "10.1370",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "legacy\\001.png",
+    "split": "legacy",
+    "expected": "11.1507",
+    "input_text": "11.1507",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "legacy\\002.png",
+    "split": "legacy",
+    "expected": "12.1644",
+    "input_text": "12.1644",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "legacy\\003.png",
+    "split": "legacy",
+    "expected": "13.1781",
+    "input_text": "13.1781",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "legacy\\004.png",
+    "split": "legacy",
+    "expected": "14.1918",
+    "input_text": "14.1918",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "legacy\\005.png",
+    "split": "legacy",
+    "expected": "15.2055",
+    "input_text": "15.2055",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "legacy\\006.png",
+    "split": "legacy",
+    "expected": "16.2192",
+    "input_text": "16.2192",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "legacy\\007.png",
+    "split": "legacy",
+    "expected": "17.2329",
+    "input_text": "17.2329",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "legacy\\008.png",
+    "split": "legacy",
+    "expected": "18.2466",
+    "input_text": "18.2466",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "legacy\\009.png",
+    "split": "legacy",
+    "expected": "19.2603",
+    "input_text": "19.2603",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "legacy\\010.png",
+    "split": "legacy",
+    "expected": "20.2740",
+    "input_text": "20.2740",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "legacy\\011.png",
+    "split": "legacy",
+    "expected": "21.2877",
+    "input_text": "21.2877",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "legacy\\012.png",
+    "split": "legacy",
+    "expected": "22.3014",
+    "input_text": "22.3014",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "legacy\\013.png",
+    "split": "legacy",
+    "expected": "23.3151",
+    "input_text": "23.3151",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "legacy\\014.png",
+    "split": "legacy",
+    "expected": "24.3288",
+    "input_text": "24.3288",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "legacy\\015.png",
+    "split": "legacy",
+    "expected": "25.3425",
+    "input_text": "25.3425",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "legacy\\016.png",
+    "split": "legacy",
+    "expected": "26.3562",
+    "input_text": "26.3562",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "legacy\\017.png",
+    "split": "legacy",
+    "expected": "27.3699",
+    "input_text": "27.3699",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "legacy\\018.png",
+    "split": "legacy",
+    "expected": "28.3836",
+    "input_text": "28.3836",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "legacy\\019.png",
+    "split": "legacy",
+    "expected": "29.3973",
+    "input_text": "29.3973",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "legacy\\020.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "legacy\\021.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "123456",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "legacy\\022.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "12.O345",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "legacy\\023.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "---",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "legacy\\024.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "1.2",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "legacy\\025.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "EUR/USD",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "legacy\\026.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "10.",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "legacy\\027.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "..12",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "legacy\\028.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "abc",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "legacy\\029.png",
+    "split": "legacy",
+    "expected": null,
+    "input_text": "1,2,3",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "development\\030.png",
+    "split": "development",
+    "expected": "10.79190",
+    "input_text": "10.79190",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "development\\031.png",
+    "split": "development",
+    "expected": "11.87109",
+    "input_text": "11.87109",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "development\\032.png",
+    "split": "development",
+    "expected": "12.95028",
+    "input_text": "12.95028",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "development\\033.png",
+    "split": "development",
+    "expected": "13.02947",
+    "input_text": "13.02947",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "development\\034.png",
+    "split": "development",
+    "expected": "14.10866",
+    "input_text": "14.10866",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "development\\035.png",
+    "split": "development",
+    "expected": "15.18785",
+    "input_text": "15.18785",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "development\\036.png",
+    "split": "development",
+    "expected": "16.26704",
+    "input_text": "16.26704",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "development\\037.png",
+    "split": "development",
+    "expected": "17.34623",
+    "input_text": "17.34623",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "development\\038.png",
+    "split": "development",
+    "expected": "18.42542",
+    "input_text": "18.42542",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "development\\039.png",
+    "split": "development",
+    "expected": "19.50461",
+    "input_text": "19.50461",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "development\\040.png",
+    "split": "development",
+    "expected": "20.58380",
+    "input_text": "20.58380",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "development\\041.png",
+    "split": "development",
+    "expected": "21.66299",
+    "input_text": "21.66299",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "development\\042.png",
+    "split": "development",
+    "expected": "22.74218",
+    "input_text": "22.74218",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "development\\043.png",
+    "split": "development",
+    "expected": "23.82137",
+    "input_text": "23.82137",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "development\\044.png",
+    "split": "development",
+    "expected": "24.90056",
+    "input_text": "24.90056",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "development\\045.png",
+    "split": "development",
+    "expected": "25.97975",
+    "input_text": "25.97975",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "development\\046.png",
+    "split": "development",
+    "expected": "26.05894",
+    "input_text": "26.05894",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "development\\047.png",
+    "split": "development",
+    "expected": "27.13813",
+    "input_text": "27.13813",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "development\\048.png",
+    "split": "development",
+    "expected": "28.21732",
+    "input_text": "28.21732",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "development\\049.png",
+    "split": "development",
+    "expected": "29.29651",
+    "input_text": "29.29651",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\050.png",
+    "split": "final",
+    "expected": "100.15100",
+    "input_text": "100.15100",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\051.png",
+    "split": "final",
+    "expected": "101.21251",
+    "input_text": "101.21251",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\052.png",
+    "split": "final",
+    "expected": "102.27402",
+    "input_text": "102.27402",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\053.png",
+    "split": "final",
+    "expected": "103.33553",
+    "input_text": "103.33553",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\054.png",
+    "split": "final",
+    "expected": "104.39704",
+    "input_text": "104.39704",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\055.png",
+    "split": "final",
+    "expected": "105.45855",
+    "input_text": "105.45855",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\056.png",
+    "split": "final",
+    "expected": "106.52006",
+    "input_text": "106.52006",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\057.png",
+    "split": "final",
+    "expected": "107.58157",
+    "input_text": "107.58157",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\058.png",
+    "split": "final",
+    "expected": "108.64308",
+    "input_text": "108.64308",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\059.png",
+    "split": "final",
+    "expected": "109.70459",
+    "input_text": "109.70459",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\060.png",
+    "split": "final",
+    "expected": "110.76610",
+    "input_text": "110.76610",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\061.png",
+    "split": "final",
+    "expected": "111.82761",
+    "input_text": "111.82761",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\062.png",
+    "split": "final",
+    "expected": "112.88912",
+    "input_text": "112.88912",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\063.png",
+    "split": "final",
+    "expected": "113.95063",
+    "input_text": "113.95063",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\064.png",
+    "split": "final",
+    "expected": "114.01214",
+    "input_text": "114.01214",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\065.png",
+    "split": "final",
+    "expected": "115.07365",
+    "input_text": "115.07365",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\066.png",
+    "split": "final",
+    "expected": "116.13516",
+    "input_text": "116.13516",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\067.png",
+    "split": "final",
+    "expected": "117.19667",
+    "input_text": "117.19667",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\068.png",
+    "split": "final",
+    "expected": "118.25818",
+    "input_text": "118.25818",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\069.png",
+    "split": "final",
+    "expected": "119.31969",
+    "input_text": "119.31969",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\070.png",
+    "split": "final",
+    "expected": "120.38120",
+    "input_text": "120.38120",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\071.png",
+    "split": "final",
+    "expected": "121.44271",
+    "input_text": "121.44271",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\072.png",
+    "split": "final",
+    "expected": "122.50422",
+    "input_text": "122.50422",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\073.png",
+    "split": "final",
+    "expected": "123.56573",
+    "input_text": "123.56573",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\074.png",
+    "split": "final",
+    "expected": "124.62724",
+    "input_text": "124.62724",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\075.png",
+    "split": "final",
+    "expected": "125.68875",
+    "input_text": "125.68875",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\076.png",
+    "split": "final",
+    "expected": "126.75026",
+    "input_text": "126.75026",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\077.png",
+    "split": "final",
+    "expected": "127.81177",
+    "input_text": "127.81177",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\078.png",
+    "split": "final",
+    "expected": "128.87328",
+    "input_text": "128.87328",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\079.png",
+    "split": "final",
+    "expected": "129.93479",
+    "input_text": "129.93479",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\080.png",
+    "split": "final",
+    "expected": "130.99630",
+    "input_text": "130.99630",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\081.png",
+    "split": "final",
+    "expected": "131.05781",
+    "input_text": "131.05781",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\082.png",
+    "split": "final",
+    "expected": "132.11932",
+    "input_text": "132.11932",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\083.png",
+    "split": "final",
+    "expected": "133.18083",
+    "input_text": "133.18083",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\084.png",
+    "split": "final",
+    "expected": "134.24234",
+    "input_text": "134.24234",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\085.png",
+    "split": "final",
+    "expected": "135.30385",
+    "input_text": "135.30385",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\086.png",
+    "split": "final",
+    "expected": "136.36536",
+    "input_text": "136.36536",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\087.png",
+    "split": "final",
+    "expected": "137.42687",
+    "input_text": "137.42687",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\088.png",
+    "split": "final",
+    "expected": "138.48838",
+    "input_text": "138.48838",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\089.png",
+    "split": "final",
+    "expected": "139.54989",
+    "input_text": "139.54989",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\090.png",
+    "split": "final",
+    "expected": "140.61140",
+    "input_text": "140.61140",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\091.png",
+    "split": "final",
+    "expected": "141.67291",
+    "input_text": "141.67291",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\092.png",
+    "split": "final",
+    "expected": "142.73442",
+    "input_text": "142.73442",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\093.png",
+    "split": "final",
+    "expected": "143.79593",
+    "input_text": "143.79593",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\094.png",
+    "split": "final",
+    "expected": "144.85744",
+    "input_text": "144.85744",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\095.png",
+    "split": "final",
+    "expected": "145.91895",
+    "input_text": "145.91895",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\096.png",
+    "split": "final",
+    "expected": "146.98046",
+    "input_text": "146.98046",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\097.png",
+    "split": "final",
+    "expected": "147.04197",
+    "input_text": "147.04197",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\098.png",
+    "split": "final",
+    "expected": "148.10348",
+    "input_text": "148.10348",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\099.png",
+    "split": "final",
+    "expected": "149.16499",
+    "input_text": "149.16499",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\100.png",
+    "split": "final",
+    "expected": "150.22650",
+    "input_text": "150.22650",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\101.png",
+    "split": "final",
+    "expected": "151.28801",
+    "input_text": "151.28801",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\102.png",
+    "split": "final",
+    "expected": "152.34952",
+    "input_text": "152.34952",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\103.png",
+    "split": "final",
+    "expected": "153.41103",
+    "input_text": "153.41103",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\104.png",
+    "split": "final",
+    "expected": "154.47254",
+    "input_text": "154.47254",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\105.png",
+    "split": "final",
+    "expected": "155.53405",
+    "input_text": "155.53405",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\106.png",
+    "split": "final",
+    "expected": "156.59556",
+    "input_text": "156.59556",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\107.png",
+    "split": "final",
+    "expected": "157.65707",
+    "input_text": "157.65707",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\108.png",
+    "split": "final",
+    "expected": "158.71858",
+    "input_text": "158.71858",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\109.png",
+    "split": "final",
+    "expected": "159.78009",
+    "input_text": "159.78009",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\110.png",
+    "split": "final",
+    "expected": "160.84160",
+    "input_text": "160.84160",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\111.png",
+    "split": "final",
+    "expected": "161.90311",
+    "input_text": "161.90311",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\112.png",
+    "split": "final",
+    "expected": "162.96462",
+    "input_text": "162.96462",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\113.png",
+    "split": "final",
+    "expected": "163.02613",
+    "input_text": "163.02613",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\114.png",
+    "split": "final",
+    "expected": "164.08764",
+    "input_text": "164.08764",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\115.png",
+    "split": "final",
+    "expected": "165.14915",
+    "input_text": "165.14915",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\116.png",
+    "split": "final",
+    "expected": "166.21066",
+    "input_text": "166.21066",
+    "valid": true,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\117.png",
+    "split": "final",
+    "expected": "167.27217",
+    "input_text": "167.27217",
+    "valid": true,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\118.png",
+    "split": "final",
+    "expected": "168.33368",
+    "input_text": "168.33368",
+    "valid": true,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\119.png",
+    "split": "final",
+    "expected": "169.39519",
+    "input_text": "169.39519",
+    "valid": true,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\120.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\121.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "123456",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\122.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "12.O345",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\123.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "---",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\124.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "1.2",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\125.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "EUR/USD",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\126.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "10.",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\127.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "..12",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\128.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "abc",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\129.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "1,2,3",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\130.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\131.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "123456",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\132.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "12.O345",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\133.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "---",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\134.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "1.2",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\135.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "EUR/USD",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\136.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "10.",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\137.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "..12",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\138.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "abc",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\139.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "1,2,3",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\140.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\141.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "123456",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\142.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "12.O345",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\143.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "---",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\144.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "1.2",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\145.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "EUR/USD",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  },
+  {
+    "file": "final\\146.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "10.",
+    "valid": false,
+    "font": "Arial",
+    "size": 20
+  },
+  {
+    "file": "final\\147.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "..12",
+    "valid": false,
+    "font": "Arial",
+    "size": 26
+  },
+  {
+    "file": "final\\148.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "abc",
+    "valid": false,
+    "font": "Arial",
+    "size": 32
+  },
+  {
+    "file": "final\\149.png",
+    "split": "final",
+    "expected": null,
+    "input_text": "1,2,3",
+    "valid": false,
+    "font": "Arial",
+    "size": 38
+  }
+]

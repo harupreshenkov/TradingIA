@@ -1,0 +1,918 @@
+{
+  "summary": {
+    "engine": "RapidOCR 1.2.3",
+    "split": "final",
+    "initialization_ms": 511.1,
+    "valid": 70,
+    "negative": 30,
+    "exact": 13,
+    "incorrect_accepted": 0,
+    "negative_accepted": 0,
+    "rejected_valid": 57,
+    "median_ms": 1640.9,
+    "p95_ms": 2170.5,
+    "memory": "no medido"
+  },
+  "cases": [
+    {
+      "file": "final\\050.png",
+      "expected": "100.15100",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "100.15100",
+      "confidence": 0.8096082329750061,
+      "latency_ms": 2506.7
+    },
+    {
+      "file": "final\\051.png",
+      "expected": "101.21251",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "101.21251",
+      "confidence": 0.864802360534668,
+      "latency_ms": 1499.7
+    },
+    {
+      "file": "final\\052.png",
+      "expected": "102.27402",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "102.27402",
+      "confidence": 0.8643564760684967,
+      "latency_ms": 1577.8
+    },
+    {
+      "file": "final\\053.png",
+      "expected": "103.33553",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1613.4
+    },
+    {
+      "file": "final\\054.png",
+      "expected": "104.39704",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "104.39704",
+      "confidence": 0.8655800998210907,
+      "latency_ms": 1691.2
+    },
+    {
+      "file": "final\\055.png",
+      "expected": "105.45855",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1542.1
+    },
+    {
+      "file": "final\\056.png",
+      "expected": "106.52006",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "106.52006",
+      "confidence": 0.8183992981910706,
+      "latency_ms": 1636.0
+    },
+    {
+      "file": "final\\057.png",
+      "expected": "107.58157",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1658.2
+    },
+    {
+      "file": "final\\058.png",
+      "expected": "108.64308",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "108.64308",
+      "confidence": 0.833163058757782,
+      "latency_ms": 1732.3
+    },
+    {
+      "file": "final\\059.png",
+      "expected": "109.70459",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "109.70459",
+      "confidence": 0.8604597926139832,
+      "latency_ms": 1706.4
+    },
+    {
+      "file": "final\\060.png",
+      "expected": "110.76610",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "110.76610",
+      "confidence": 0.8296137273311615,
+      "latency_ms": 1718.5
+    },
+    {
+      "file": "final\\061.png",
+      "expected": "111.82761",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": ".8276",
+      "confidence": 0.7883784969647726,
+      "latency_ms": 4868.6
+    },
+    {
+      "file": "final\\062.png",
+      "expected": "112.88912",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "112.88912",
+      "confidence": 0.8902075529098511,
+      "latency_ms": 1767.5
+    },
+    {
+      "file": "final\\063.png",
+      "expected": "113.95063",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "113.95063",
+      "confidence": 0.8961071074008942,
+      "latency_ms": 1630.5
+    },
+    {
+      "file": "final\\064.png",
+      "expected": "114.01214",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "114.01214",
+      "confidence": 0.8660180807113648,
+      "latency_ms": 1619.9
+    },
+    {
+      "file": "final\\065.png",
+      "expected": "115.07365",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1890.5
+    },
+    {
+      "file": "final\\066.png",
+      "expected": "116.13516",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "116.13516",
+      "confidence": 0.8310316145420075,
+      "latency_ms": 1458.2
+    },
+    {
+      "file": "final\\067.png",
+      "expected": "117.19667",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "117.19667",
+      "confidence": 0.8721768200397492,
+      "latency_ms": 1586.4
+    },
+    {
+      "file": "final\\068.png",
+      "expected": "118.25818",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "118.25818",
+      "confidence": 0.8382339417934418,
+      "latency_ms": 1658.0
+    },
+    {
+      "file": "final\\069.png",
+      "expected": "119.31969",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "31969",
+      "confidence": 0.7537556687990824,
+      "latency_ms": 1768.5
+    },
+    {
+      "file": "final\\070.png",
+      "expected": "120.38120",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "120.38120",
+      "confidence": 0.7765206754207611,
+      "latency_ms": 1559.4
+    },
+    {
+      "file": "final\\071.png",
+      "expected": "121.44271",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1803.3
+    },
+    {
+      "file": "final\\072.png",
+      "expected": "122.50422",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1737.5
+    },
+    {
+      "file": "final\\073.png",
+      "expected": "123.56573",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1721.0
+    },
+    {
+      "file": "final\\074.png",
+      "expected": "124.62724",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "124.62724",
+      "confidence": 0.8421095848083496,
+      "latency_ms": 1524.1
+    },
+    {
+      "file": "final\\075.png",
+      "expected": "125.68875",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "125.68875",
+      "confidence": 0.7341317534446716,
+      "latency_ms": 1653.5
+    },
+    {
+      "file": "final\\076.png",
+      "expected": "126.75026",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1526.6
+    },
+    {
+      "file": "final\\077.png",
+      "expected": "127.81177",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1913.7
+    },
+    {
+      "file": "final\\078.png",
+      "expected": "128.87328",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "128.87328",
+      "confidence": 0.8206739127635956,
+      "latency_ms": 1482.6
+    },
+    {
+      "file": "final\\079.png",
+      "expected": "129.93479",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "129.93479",
+      "confidence": 0.8564563989639282,
+      "latency_ms": 1526.8
+    },
+    {
+      "file": "final\\080.png",
+      "expected": "130.99630",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 2120.1
+    },
+    {
+      "file": "final\\081.png",
+      "expected": "131.05781",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1514.3
+    },
+    {
+      "file": "final\\082.png",
+      "expected": "132.11932",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "132.11932",
+      "confidence": 0.8236513495445251,
+      "latency_ms": 1641.8
+    },
+    {
+      "file": "final\\083.png",
+      "expected": "133.18083",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "133.18083",
+      "confidence": 0.8805099129676819,
+      "latency_ms": 1492.3
+    },
+    {
+      "file": "final\\084.png",
+      "expected": "134.24234",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 2233.8
+    },
+    {
+      "file": "final\\085.png",
+      "expected": "135.30385",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1640.0
+    },
+    {
+      "file": "final\\086.png",
+      "expected": "136.36536",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "136.36536",
+      "confidence": 0.8372482001781464,
+      "latency_ms": 1379.3
+    },
+    {
+      "file": "final\\087.png",
+      "expected": "137.42687",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1718.4
+    },
+    {
+      "file": "final\\088.png",
+      "expected": "138.48838",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1694.2
+    },
+    {
+      "file": "final\\089.png",
+      "expected": "139.54989",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1708.1
+    },
+    {
+      "file": "final\\090.png",
+      "expected": "140.61140",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "140.61140",
+      "confidence": 0.8725130081176757,
+      "latency_ms": 1597.7
+    },
+    {
+      "file": "final\\091.png",
+      "expected": "141.67291",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1610.1
+    },
+    {
+      "file": "final\\092.png",
+      "expected": "142.73442",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "142.73442",
+      "confidence": 0.8282207131385804,
+      "latency_ms": 1580.9
+    },
+    {
+      "file": "final\\093.png",
+      "expected": "143.79593",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1656.5
+    },
+    {
+      "file": "final\\094.png",
+      "expected": "144.85744",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "144.85744",
+      "confidence": 0.831710410118103,
+      "latency_ms": 1565.3
+    },
+    {
+      "file": "final\\095.png",
+      "expected": "145.91895",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "145.91895",
+      "confidence": 0.8238220453262329,
+      "latency_ms": 1609.3
+    },
+    {
+      "file": "final\\096.png",
+      "expected": "146.98046",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1539.0
+    },
+    {
+      "file": "final\\097.png",
+      "expected": "147.04197",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1604.9
+    },
+    {
+      "file": "final\\098.png",
+      "expected": "148.10348",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "148.10348",
+      "confidence": 0.8411045253276825,
+      "latency_ms": 1500.3
+    },
+    {
+      "file": "final\\099.png",
+      "expected": "149.16499",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1590.3
+    },
+    {
+      "file": "final\\100.png",
+      "expected": "150.22650",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "150.22650",
+      "confidence": 0.7946005702018738,
+      "latency_ms": 1723.3
+    },
+    {
+      "file": "final\\101.png",
+      "expected": "151.28801",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1595.6
+    },
+    {
+      "file": "final\\102.png",
+      "expected": "152.34952",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "152.34952",
+      "confidence": 0.8348272144794464,
+      "latency_ms": 1476.8
+    },
+    {
+      "file": "final\\103.png",
+      "expected": "153.41103",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1690.6
+    },
+    {
+      "file": "final\\104.png",
+      "expected": "154.47254",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1784.6
+    },
+    {
+      "file": "final\\105.png",
+      "expected": "155.53405",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1787.1
+    },
+    {
+      "file": "final\\106.png",
+      "expected": "156.59556",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "156.59556",
+      "confidence": 0.7850242257118225,
+      "latency_ms": 1777.1
+    },
+    {
+      "file": "final\\107.png",
+      "expected": "157.65707",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1390.6
+    },
+    {
+      "file": "final\\108.png",
+      "expected": "158.71858",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1608.2
+    },
+    {
+      "file": "final\\109.png",
+      "expected": "159.78009",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 2170.5
+    },
+    {
+      "file": "final\\110.png",
+      "expected": "160.84160",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "160.84160",
+      "confidence": 0.844356918334961,
+      "latency_ms": 1374.5
+    },
+    {
+      "file": "final\\111.png",
+      "expected": "161.90311",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1638.9
+    },
+    {
+      "file": "final\\112.png",
+      "expected": "162.96462",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1622.3
+    },
+    {
+      "file": "final\\113.png",
+      "expected": "163.02613",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1524.1
+    },
+    {
+      "file": "final\\114.png",
+      "expected": "164.08764",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "164.08764",
+      "confidence": 0.8478806436061859,
+      "latency_ms": 1613.9
+    },
+    {
+      "file": "final\\115.png",
+      "expected": "165.14915",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "165.14915",
+      "confidence": 0.8114452540874482,
+      "latency_ms": 1606.2
+    },
+    {
+      "file": "final\\116.png",
+      "expected": "166.21066",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "166.21066",
+      "confidence": 0.8909912228584289,
+      "latency_ms": 1660.8
+    },
+    {
+      "file": "final\\117.png",
+      "expected": "167.27217",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1770.6
+    },
+    {
+      "file": "final\\118.png",
+      "expected": "168.33368",
+      "valid": true,
+      "state": "indeterminado",
+      "observed": "168.33368",
+      "confidence": 0.8296936929225922,
+      "latency_ms": 1671.3
+    },
+    {
+      "file": "final\\119.png",
+      "expected": "169.39519",
+      "valid": true,
+      "state": "observado_no_verificado",
+      "observed": "169.39519",
+      "confidence": 0.8708517253398895,
+      "latency_ms": 2591.8
+    },
+    {
+      "file": "final\\120.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 4909.7
+    },
+    {
+      "file": "final\\121.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 979.4
+    },
+    {
+      "file": "final\\122.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "12.0345",
+      "confidence": 0.8146642819046974,
+      "latency_ms": 1724.0
+    },
+    {
+      "file": "final\\123.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1696.1
+    },
+    {
+      "file": "final\\124.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1788.1
+    },
+    {
+      "file": "final\\125.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "EUR/USD",
+      "confidence": 0.8739285692572594,
+      "latency_ms": 1712.0
+    },
+    {
+      "file": "final\\126.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "10.",
+      "confidence": 0.6340752094984055,
+      "latency_ms": 1766.0
+    },
+    {
+      "file": "final\\127.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1547.1
+    },
+    {
+      "file": "final\\128.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "abc",
+      "confidence": 0.7488557249307632,
+      "latency_ms": 1680.3
+    },
+    {
+      "file": "final\\129.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 2111.0
+    },
+    {
+      "file": "final\\130.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1229.7
+    },
+    {
+      "file": "final\\131.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "123456",
+      "confidence": 0.8324430244309562,
+      "latency_ms": 835.5
+    },
+    {
+      "file": "final\\132.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1787.5
+    },
+    {
+      "file": "final\\133.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1472.6
+    },
+    {
+      "file": "final\\134.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "1.",
+      "confidence": 0.5163273811340332,
+      "latency_ms": 848.4
+    },
+    {
+      "file": "final\\135.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "EUR/USD",
+      "confidence": 0.8527018651366234,
+      "latency_ms": 1551.8
+    },
+    {
+      "file": "final\\136.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "10",
+      "confidence": 0.6665206750233968,
+      "latency_ms": 1597.6
+    },
+    {
+      "file": "final\\137.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1704.1
+    },
+    {
+      "file": "final\\138.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "abc",
+      "confidence": 0.6531482338905334,
+      "latency_ms": 1492.0
+    },
+    {
+      "file": "final\\139.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1788.4
+    },
+    {
+      "file": "final\\140.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1565.7
+    },
+    {
+      "file": "final\\141.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 956.8
+    },
+    {
+      "file": "final\\142.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "12.0345",
+      "confidence": 0.8183703050017357,
+      "latency_ms": 1596.6
+    },
+    {
+      "file": "final\\143.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1802.9
+    },
+    {
+      "file": "final\\144.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1688.6
+    },
+    {
+      "file": "final\\145.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "EUR/USD",
+      "confidence": 0.7204505875706673,
+      "latency_ms": 2024.4
+    },
+    {
+      "file": "final\\146.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "10.",
+      "confidence": 0.6629651784896851,
+      "latency_ms": 1535.5
+    },
+    {
+      "file": "final\\147.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "12",
+      "confidence": 0.6659787098566691,
+      "latency_ms": 1669.0
+    },
+    {
+      "file": "final\\148.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": "abc",
+      "confidence": 0.6810074597597122,
+      "latency_ms": 1698.3
+    },
+    {
+      "file": "final\\149.png",
+      "expected": null,
+      "valid": false,
+      "state": "indeterminado",
+      "observed": null,
+      "confidence": null,
+      "latency_ms": 1844.0
+    }
+  ]
+}

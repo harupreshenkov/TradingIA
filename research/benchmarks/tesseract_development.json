@@ -1,0 +1,225 @@
+{
+  "summary": {
+    "engine": "tesseract v5.5.3.20260724",
+    "split": "development",
+    "configuration": {
+      "psm": 7,
+      "language": "eng",
+      "min_confidence": 85.0,
+      "whitelist": null,
+      "note": "No whitelist: preserve invalid characters for rejection."
+    },
+    "initialization_process_ms": 30.0,
+    "memory": "not measured",
+    "valid": 20,
+    "negative": 0,
+    "exact": 19,
+    "incorrect_accepted": 0,
+    "rejected_valid": 1,
+    "negative_accepted": 0,
+    "median_ms": 166.1,
+    "p95_nearest_rank_ms": 182.3
+  },
+  "cases": [
+    {
+      "file": "development\\030.png",
+      "expected": "10.79190",
+      "valid": true,
+      "text": "10.79190",
+      "confidence": 91.611847,
+      "accepted": true,
+      "elapsed_ms": 162.0,
+      "words": 1
+    },
+    {
+      "file": "development\\031.png",
+      "expected": "11.87109",
+      "valid": true,
+      "text": "11.87109",
+      "confidence": 92.034012,
+      "accepted": true,
+      "elapsed_ms": 168.1,
+      "words": 1
+    },
+    {
+      "file": "development\\032.png",
+      "expected": "12.95028",
+      "valid": true,
+      "text": "12.95028",
+      "confidence": 92.636131,
+      "accepted": true,
+      "elapsed_ms": 157.8,
+      "words": 1
+    },
+    {
+      "file": "development\\033.png",
+      "expected": "13.02947",
+      "valid": true,
+      "text": "13.02947",
+      "confidence": 91.549942,
+      "accepted": true,
+      "elapsed_ms": 163.0,
+      "words": 1
+    },
+    {
+      "file": "development\\034.png",
+      "expected": "14.10866",
+      "valid": true,
+      "text": "14.10866",
+      "confidence": 91.950241,
+      "accepted": true,
+      "elapsed_ms": 163.1,
+      "words": 1
+    },
+    {
+      "file": "development\\035.png",
+      "expected": "15.18785",
+      "valid": true,
+      "text": "15.18785",
+      "confidence": 88.832512,
+      "accepted": true,
+      "elapsed_ms": 159.2,
+      "words": 1
+    },
+    {
+      "file": "development\\036.png",
+      "expected": "16.26704",
+      "valid": true,
+      "text": "16.26704",
+      "confidence": 92.752182,
+      "accepted": true,
+      "elapsed_ms": 165.9,
+      "words": 1
+    },
+    {
+      "file": "development\\037.png",
+      "expected": "17.34623",
+      "valid": true,
+      "text": "17.34623",
+      "confidence": 91.648735,
+      "accepted": true,
+      "elapsed_ms": 158.8,
+      "words": 1
+    },
+    {
+      "file": "development\\038.png",
+      "expected": "18.42542",
+      "valid": true,
+      "text": "18.42542",
+      "confidence": 92.387436,
+      "accepted": true,
+      "elapsed_ms": 187.5,
+      "words": 1
+    },
+    {
+      "file": "development\\039.png",
+      "expected": "19.50461",
+      "valid": true,
+      "text": "19.50461",
+      "confidence": 90.159348,
+      "accepted": true,
+      "elapsed_ms": 165.7,
+      "words": 1
+    },
+    {
+      "file": "development\\040.png",
+      "expected": "20.58380",
+      "valid": true,
+      "text": "20.58380",
+      "confidence": 93.038345,
+      "accepted": true,
+      "elapsed_ms": 166.2,
+      "words": 1
+    },
+    {
+      "file": "development\\041.png",
+      "expected": "21.66299",
+      "valid": true,
+      "text": "21.66299",
+      "confidence": 90.786659,
+      "accepted": true,
+      "elapsed_ms": 177.5,
+      "words": 1
+    },
+    {
+      "file": "development\\042.png",
+      "expected": "22.74218",
+      "valid": true,
+      "text": "22.74218",
+      "confidence": 89.420578,
+      "accepted": true,
+      "elapsed_ms": 169.4,
+      "words": 1
+    },
+    {
+      "file": "development\\043.png",
+      "expected": "23.82137",
+      "valid": true,
+      "text": "23.82137",
+      "confidence": 92.457214,
+      "accepted": true,
+      "elapsed_ms": 182.3,
+      "words": 1
+    },
+    {
+      "file": "development\\044.png",
+      "expected": "24.90056",
+      "valid": true,
+      "text": "24.90056",
+      "confidence": 84.356049,
+      "accepted": false,
+      "elapsed_ms": 158.1,
+      "words": 1
+    },
+    {
+      "file": "development\\045.png",
+      "expected": "25.97975",
+      "valid": true,
+      "text": "25.97975",
+      "confidence": 92.833694,
+      "accepted": true,
+      "elapsed_ms": 166.8,
+      "words": 1
+    },
+    {
+      "file": "development\\046.png",
+      "expected": "26.05894",
+      "valid": true,
+      "text": "26.05894",
+      "confidence": 93.013725,
+      "accepted": true,
+      "elapsed_ms": 170.2,
+      "words": 1
+    },
+    {
+      "file": "development\\047.png",
+      "expected": "27.13813",
+      "valid": true,
+      "text": "27.13813",
+      "confidence": 92.487602,
+      "accepted": true,
+      "elapsed_ms": 166.0,
+      "words": 1
+    },
+    {
+      "file": "development\\048.png",
+      "expected": "28.21732",
+      "valid": true,
+      "text": "28.21732",
+      "confidence": 92.757294,
+      "accepted": true,
+      "elapsed_ms": 167.5,
+      "words": 1
+    },
+    {
+      "file": "development\\049.png",
+      "expected": "29.29651",
+      "valid": true,
+      "text": "29.29651",
+      "confidence": 90.836258,
+      "accepted": true,
+      "elapsed_ms": 170.5,
+      "words": 1
+    }
+  ]
+}

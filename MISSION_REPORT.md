@@ -187,3 +187,47 @@ Próximas misiones: (1) contratos causales de identidad, timestamps y privacidad
 - El propietario autorizó commits y push de cada misión exclusivamente a `main` en el repositorio privado `harupreshenkov/TradingIA`. La autorización es revocable y excluye force push, eliminación de historial, cambios de visibilidad y publicación en otros repositorios.
 - `AGENTS.md` exige pruebas, actualización del informe, revisión de cambios y datos sensibles, verificación de destino privado, commit, push y comprobación del hash remoto. Las pruebas fallidas, privacidad no verificable o riesgo de exposición detienen la publicación.
 - Suite previa al commit: 45 pruebas correctas. Sin cambios de código funcional ni inicio de la misión 17.
+
+## Misión 17 — validación RapidOCR real (incompleta)
+
+- Restauración: `restore_points/pre_mision17_20261210_011928.zip`.
+- Flujo: `read_dynamic` localiza un único fondo claro, `read_label` ejecuta RapidOCR y `interpret` valida texto y confianza; `_continuous_ocr_worker` persiste en SQLite y rechaza el resultado si supera cinco segundos.
+- Corregida una excepción real por puntuación OCR devuelta como texto: ahora convierte puntuaciones numéricas y rechaza estructuras inválidas sin detener el worker.
+- Medición exploratoria real: primera serie, `1.23456` rechazado con OCR `.23456` y confianza 0.797, 5381 ms; `99.99` rechazado por múltiples/ninguna lectura, 13637 ms; `1234.567` rechazado por múltiples/ninguna lectura, 1685 ms. El caso siguiente produjo TypeError antes de la corrección, por lo que la primera serie quedó incompleta.
+- Segunda serie fija, 6 muestras con fondo blanco/texto negro y Arial 38: 3 valores válidos (`1.23456`, `99.99`, `1234.567`) y 3 negativos (`1.O3456`, `123456`, blanco). Coincidencias exactas 0/3; errores aceptados 0/6; rechazos 6/6; cobertura válida 0/3. Latencias respectivas 2263, 1556, 1559, 1525, 1595 y 1533 ms. La salida de `1.23456` fue `.23456`, rechazada por formato. La comparación usa coincidencia de cadena decimal exacta. No hay validación con IQ Option real.
+- Prueba de integración `tests/test_real_ocr_worker.py`: RapidOCR real, etiqueta vacía sintética, worker real y SQLite temporal; rechazo indeterminado persistido correctamente. La ruta de base temporal se redirige mediante patch, no se simulan OCR, worker ni SQLite.
+- Suite completa: 46 pruebas correctas. El criterio de aceptación positivo de misión 17 no se alcanzó: no se ha demostrado precio exacto mediante worker real y SQLite. No hay resultados aceptados para evaluar precisión real. No se modificó captura ni se inició misión 18.
+- Próxima acción: aislar el preprocesamiento y la detección de texto fragmentado sin bajar umbrales; registrar el conjunto de prueba antes de cambios y repetir la prueba positiva de extremo a extremo.
+
+## Misión 17-B — diagnóstico RapidOCR
+
+- Restauración local `restore_points/pre_mision17b_20261210_012620.zip`. Los cambios de la misión 17 se conservan.
+- RapidOCR directo en recorte de `1.23456` devolvió `.23456`, confianza como string `0.8513794881956918`, coordenadas aproximadas (58,8)–(181,55), inferencia 5471 ms; el flujo completo también devolvió `.23456` y lo rechazó. El texto se pierde antes de `interpret`, en detección/recorte de texto del propio motor; la API mostró confianza como cadena. Inicialización del motor 742 ms en esa ejecución.
+- Comparación del mismo recorte: 2× `.23456` 7891 ms; 3× `.23456` 15883 ms; escala gris `.23456` 4523 ms; contraste `23456` 1654 ms; umbral `23456` 1557 ms; margen produjo dos lecturas superpuestas `1.2` y `.23456` 1778 ms. El intento `use_det=False,use_cls=False` todavía devolvió cajas detectadas y `.23456`; no se pudo demostrar que la API instalada admita esa opción de llamada.
+- Conjunto independiente definido por `tests/ocr_diagnostic.py`: 20 valores decimales válidos y 10 negativos, Arial 20/26/32/38, tres posiciones, fondo claro; el conjunto cambia tamaño y posición pero no cubre todos los colores y contrastes. Resultado: 2/20 exactos (10%), 0 incorrectos aceptados, 18/20 válidos rechazados, 0/10 negativos aceptados; mediana 1656 ms, p95 2129 ms, inicialización 565 ms. No cumple umbral ≥90%.
+- Prueba puntual real: imagen `23.3151` en JPEG atravesó RapidOCR, `_continuous_ocr_worker` y SQLite temporal: `observado_no_verificado`, precio 23.3151, confianza 0.87437. Solo se redirigió la ruta de base temporal; no se simularon motor, worker o SQLite. El criterio positivo puntual se cumplió, no la cobertura.
+- Suite completa: 46 pruebas correctas. No se han guardado las seis imágenes originales de misión 17; sus parámetros y resultados están en la sección anterior, y falta reconstruirlas como fixtures reproducibles. No se ha comprobado precisión real en IQ Option.
+- Sin commit ni push: la tasa de cobertura no alcanza el criterio de aceptación, y el usuario autorizó sincronizar solo si se cumplen todos los criterios. Alternativas locales a evaluar sin instalar: Tesseract con PSM de línea única y PaddleOCR de una línea; comparar con el mismo banco congelado, sin cambiar motor automáticamente.
+
+## Misión 17-C — benchmark comparativo parcial
+
+- Restauración `restore_points/pre_mision17c_20261210_013217.zip`.
+- Generador reproducible y 150 fixtures locales: 30 de referencia, 20 desarrollo y 100 finales con etiquetas. No se publicaron imágenes; `.gitignore` excluye PNG.
+- RapidOCR 1.2.3: 13/70 exactas, 0 errores aceptados, 57 rechazadas, 0/30 negativos aceptados; mediana 1640,9 ms, p95 2170,5 ms, inicialización 511,1 ms. Memoria no medida; primeras diez muestras con suite concurrente.
+- Comparación incompleta: Tesseract y PaddleOCR no disponibles; plantillas OpenCV aún no implementadas. No hay ganador ni criterios de benchmark completo cumplidos. Sin commit ni push.
+- Suite: primera corrida simultánea falló fixture HTTP por 3,50 FPS; repetición secuencial 46 pruebas correctas. No se cambiaron umbrales ni captura.
+- Ver `research/benchmarks/OCR_COMPARISON.md`, `OCR_RESULTS.json` y `rapidocr_final.json`. Repetir en condiciones homogéneas con memoria y las alternativas pendientes.
+
+## Misión 17-D — preparación de Tesseract
+
+Tesseract no aparece en PATH ni en las rutas habituales comprobadas. La documentación del proyecto Tesseract enlaza los instaladores Windows mantenidos por UB Mannheim: https://tesseract-ocr.github.io/tessdoc/Downloads y https://github.com/UB-Mannheim/tesseract/wiki . Se solicitó autorización explícita para instalar esta distribución; la medición depende de disponer de `tesseract.exe` y `eng.traineddata`.
+
+Se preparó `research/benchmarks/run_tesseract.py`, que utiliza los fixtures existentes, subprocess local, OCR TSV, filtro decimal y umbral configurable. El desarrollo y la prueba final se seleccionan separadamente, y el archivo de salida no se sobrescribe. La configuración del evaluador se debe congelar después de las pruebas de desarrollo. El benchmark de 100 imágenes no se ha ejecutado y no hay métricas Tesseract. No se han instalado dependencias de producción ni se ha modificado captura o SQLite.
+
+## Misión 17-D — benchmark Tesseract
+
+- Con autorización expresa se descargó Tesseract 5.5.3 desde el release enlazado por UB Mannheim e instaló en carpeta experimental nueva. SHA-256 `bee9e3434bd94fd65387d9be28cd467a41f61b1275383b55b0f59a1331270ae4` coincide con el digest de GitHub. Authenticode identificó Universität Mannheim pero devolvió `UnknownError` por certificado fuera de validez; no se considera firma validada.
+- Desarrollo PSM 7, eng, sin whitelist, confianza 85: 19/20 exactos; configuración congelada antes del conjunto final.
+- Final 100: 69/70 exactos, 1 rechazo válido, 0 válidos incorrectos aceptados, 3/30 negativos aceptados. Los tres eran `12.O345` y se leyeron `12.0345`. Cobertura válida 98,57 %, rechazo negativos 90 %, mediana 178,85 ms, p95 214,9 ms, `--version` 37,8 ms. Memoria no medida. Motor no aprobado por aceptar negativos.
+- Benchmark completo y reproducible; no es validación real. `OCR_COMPARISON.md`, `OCR_RESULTS.json`, `tesseract_development.json`, `tesseract_final.json`, `run_tesseract.py` y generador describen resultados. Fixture PNG no publicado conforme `.gitignore`; puede regenerarse.
+- Suite posterior aislada: 46 pruebas correctas. Primera prueba concurrente previa falló por carga OCR y fue repetida sin carga. Captura, SQLite y dependencias de producción sin cambios durante esta misión. Persisten cambios funcionales locales no aprobados de la misión 17, excluidos del commit experimental.

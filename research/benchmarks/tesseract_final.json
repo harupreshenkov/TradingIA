@@ -1,0 +1,1025 @@
+{
+  "summary": {
+    "engine": "tesseract v5.5.3.20260724",
+    "split": "final",
+    "configuration": {
+      "psm": 7,
+      "language": "eng",
+      "min_confidence": 85.0,
+      "whitelist": null,
+      "note": "No whitelist: preserve invalid characters for rejection."
+    },
+    "initialization_process_ms": 37.8,
+    "memory": "not measured",
+    "valid": 70,
+    "negative": 30,
+    "exact": 69,
+    "incorrect_accepted": 0,
+    "rejected_valid": 1,
+    "negative_accepted": 3,
+    "median_ms": 178.85,
+    "p95_nearest_rank_ms": 214.9
+  },
+  "cases": [
+    {
+      "file": "final\\050.png",
+      "expected": "100.15100",
+      "valid": true,
+      "text": "100.15100",
+      "confidence": 90.758362,
+      "accepted": true,
+      "elapsed_ms": 178.6,
+      "words": 1
+    },
+    {
+      "file": "final\\051.png",
+      "expected": "101.21251",
+      "valid": true,
+      "text": "101.21251",
+      "confidence": 90.889053,
+      "accepted": true,
+      "elapsed_ms": 189.8,
+      "words": 1
+    },
+    {
+      "file": "final\\052.png",
+      "expected": "102.27402",
+      "valid": true,
+      "text": "102.27402",
+      "confidence": 92.634369,
+      "accepted": true,
+      "elapsed_ms": 172.8,
+      "words": 1
+    },
+    {
+      "file": "final\\053.png",
+      "expected": "103.33553",
+      "valid": true,
+      "text": "103.33553",
+      "confidence": 92.465157,
+      "accepted": true,
+      "elapsed_ms": 177.8,
+      "words": 1
+    },
+    {
+      "file": "final\\054.png",
+      "expected": "104.39704",
+      "valid": true,
+      "text": "104.39704",
+      "confidence": 88.687286,
+      "accepted": true,
+      "elapsed_ms": 188.0,
+      "words": 1
+    },
+    {
+      "file": "final\\055.png",
+      "expected": "105.45855",
+      "valid": true,
+      "text": "105.45855",
+      "confidence": 92.276787,
+      "accepted": true,
+      "elapsed_ms": 189.6,
+      "words": 1
+    },
+    {
+      "file": "final\\056.png",
+      "expected": "106.52006",
+      "valid": true,
+      "text": "106.52006",
+      "confidence": 92.805977,
+      "accepted": true,
+      "elapsed_ms": 210.9,
+      "words": 1
+    },
+    {
+      "file": "final\\057.png",
+      "expected": "107.58157",
+      "valid": true,
+      "text": "107.58157",
+      "confidence": 91.690887,
+      "accepted": true,
+      "elapsed_ms": 186.4,
+      "words": 1
+    },
+    {
+      "file": "final\\058.png",
+      "expected": "108.64308",
+      "valid": true,
+      "text": "108.64308",
+      "confidence": 91.131638,
+      "accepted": true,
+      "elapsed_ms": 179.8,
+      "words": 1
+    },
+    {
+      "file": "final\\059.png",
+      "expected": "109.70459",
+      "valid": true,
+      "text": "109.70459",
+      "confidence": 92.624809,
+      "accepted": true,
+      "elapsed_ms": 174.8,
+      "words": 1
+    },
+    {
+      "file": "final\\060.png",
+      "expected": "110.76610",
+      "valid": true,
+      "text": "110.76610",
+      "confidence": 92.061714,
+      "accepted": true,
+      "elapsed_ms": 237.4,
+      "words": 1
+    },
+    {
+      "file": "final\\061.png",
+      "expected": "111.82761",
+      "valid": true,
+      "text": "111.82761",
+      "confidence": 91.906105,
+      "accepted": true,
+      "elapsed_ms": 212.2,
+      "words": 1
+    },
+    {
+      "file": "final\\062.png",
+      "expected": "112.88912",
+      "valid": true,
+      "text": "112.88912",
+      "confidence": 91.707176,
+      "accepted": true,
+      "elapsed_ms": 175.5,
+      "words": 1
+    },
+    {
+      "file": "final\\063.png",
+      "expected": "113.95063",
+      "valid": true,
+      "text": "113.95063",
+      "confidence": 92.127701,
+      "accepted": true,
+      "elapsed_ms": 192.9,
+      "words": 1
+    },
+    {
+      "file": "final\\064.png",
+      "expected": "114.01214",
+      "valid": true,
+      "text": "114.01214",
+      "confidence": 90.747307,
+      "accepted": true,
+      "elapsed_ms": 201.1,
+      "words": 1
+    },
+    {
+      "file": "final\\065.png",
+      "expected": "115.07365",
+      "valid": true,
+      "text": "115.07365",
+      "confidence": 92.683762,
+      "accepted": true,
+      "elapsed_ms": 160.1,
+      "words": 1
+    },
+    {
+      "file": "final\\066.png",
+      "expected": "116.13516",
+      "valid": true,
+      "text": "116.13516",
+      "confidence": 89.824478,
+      "accepted": true,
+      "elapsed_ms": 166.2,
+      "words": 1
+    },
+    {
+      "file": "final\\067.png",
+      "expected": "117.19667",
+      "valid": true,
+      "text": "117.19667",
+      "confidence": 91.312271,
+      "accepted": true,
+      "elapsed_ms": 211.9,
+      "words": 1
+    },
+    {
+      "file": "final\\068.png",
+      "expected": "118.25818",
+      "valid": true,
+      "text": "118.25818",
+      "confidence": 92.521393,
+      "accepted": true,
+      "elapsed_ms": 186.6,
+      "words": 1
+    },
+    {
+      "file": "final\\069.png",
+      "expected": "119.31969",
+      "valid": true,
+      "text": "119.31969",
+      "confidence": 91.921837,
+      "accepted": true,
+      "elapsed_ms": 198.3,
+      "words": 1
+    },
+    {
+      "file": "final\\070.png",
+      "expected": "120.38120",
+      "valid": true,
+      "text": "120.38120",
+      "confidence": 92.471657,
+      "accepted": true,
+      "elapsed_ms": 219.7,
+      "words": 1
+    },
+    {
+      "file": "final\\071.png",
+      "expected": "121.44271",
+      "valid": true,
+      "text": "121.44271",
+      "confidence": 92.181564,
+      "accepted": true,
+      "elapsed_ms": 201.2,
+      "words": 1
+    },
+    {
+      "file": "final\\072.png",
+      "expected": "122.50422",
+      "valid": true,
+      "text": "122.50422",
+      "confidence": 92.66053,
+      "accepted": true,
+      "elapsed_ms": 176.2,
+      "words": 1
+    },
+    {
+      "file": "final\\073.png",
+      "expected": "123.56573",
+      "valid": true,
+      "text": "123.56573",
+      "confidence": 92.71019,
+      "accepted": true,
+      "elapsed_ms": 193.2,
+      "words": 1
+    },
+    {
+      "file": "final\\074.png",
+      "expected": "124.62724",
+      "valid": true,
+      "text": "124.62724",
+      "confidence": 91.733429,
+      "accepted": true,
+      "elapsed_ms": 195.3,
+      "words": 1
+    },
+    {
+      "file": "final\\075.png",
+      "expected": "125.68875",
+      "valid": true,
+      "text": "125.68875",
+      "confidence": 93.03701,
+      "accepted": true,
+      "elapsed_ms": 189.5,
+      "words": 1
+    },
+    {
+      "file": "final\\076.png",
+      "expected": "126.75026",
+      "valid": true,
+      "text": "126.75026",
+      "confidence": 92.855576,
+      "accepted": true,
+      "elapsed_ms": 156.9,
+      "words": 1
+    },
+    {
+      "file": "final\\077.png",
+      "expected": "127.81177",
+      "valid": true,
+      "text": "127.81177",
+      "confidence": 91.551971,
+      "accepted": true,
+      "elapsed_ms": 159.6,
+      "words": 1
+    },
+    {
+      "file": "final\\078.png",
+      "expected": "128.87328",
+      "valid": true,
+      "text": "128.87328",
+      "confidence": 92.266479,
+      "accepted": true,
+      "elapsed_ms": 173.4,
+      "words": 1
+    },
+    {
+      "file": "final\\079.png",
+      "expected": "129.93479",
+      "valid": true,
+      "text": "129.93479",
+      "confidence": 93.103264,
+      "accepted": true,
+      "elapsed_ms": 213.1,
+      "words": 1
+    },
+    {
+      "file": "final\\080.png",
+      "expected": "130.99630",
+      "valid": true,
+      "text": "130.99630",
+      "confidence": 90.700821,
+      "accepted": true,
+      "elapsed_ms": 179.2,
+      "words": 1
+    },
+    {
+      "file": "final\\081.png",
+      "expected": "131.05781",
+      "valid": true,
+      "text": "131.05781",
+      "confidence": 92.537117,
+      "accepted": true,
+      "elapsed_ms": 181.6,
+      "words": 1
+    },
+    {
+      "file": "final\\082.png",
+      "expected": "132.11932",
+      "valid": true,
+      "text": "132.11932",
+      "confidence": 92.413551,
+      "accepted": true,
+      "elapsed_ms": 181.1,
+      "words": 1
+    },
+    {
+      "file": "final\\083.png",
+      "expected": "133.18083",
+      "valid": true,
+      "text": "133.18083",
+      "confidence": 92.319069,
+      "accepted": true,
+      "elapsed_ms": 161.9,
+      "words": 1
+    },
+    {
+      "file": "final\\084.png",
+      "expected": "134.24234",
+      "valid": true,
+      "text": "134.24234",
+      "confidence": 88.142426,
+      "accepted": true,
+      "elapsed_ms": 169.7,
+      "words": 1
+    },
+    {
+      "file": "final\\085.png",
+      "expected": "135.30385",
+      "valid": true,
+      "text": "135.30385",
+      "confidence": 93.013641,
+      "accepted": true,
+      "elapsed_ms": 166.6,
+      "words": 1
+    },
+    {
+      "file": "final\\086.png",
+      "expected": "136.36536",
+      "valid": true,
+      "text": "136.36536",
+      "confidence": 89.783966,
+      "accepted": true,
+      "elapsed_ms": 198.0,
+      "words": 1
+    },
+    {
+      "file": "final\\087.png",
+      "expected": "137.42687",
+      "valid": true,
+      "text": "137.42687",
+      "confidence": 91.05748,
+      "accepted": true,
+      "elapsed_ms": 194.0,
+      "words": 1
+    },
+    {
+      "file": "final\\088.png",
+      "expected": "138.48838",
+      "valid": true,
+      "text": "138.48838",
+      "confidence": 92.34127,
+      "accepted": true,
+      "elapsed_ms": 196.4,
+      "words": 1
+    },
+    {
+      "file": "final\\089.png",
+      "expected": "139.54989",
+      "valid": true,
+      "text": "139.54989",
+      "confidence": 92.89386,
+      "accepted": true,
+      "elapsed_ms": 219.3,
+      "words": 1
+    },
+    {
+      "file": "final\\090.png",
+      "expected": "140.61140",
+      "valid": true,
+      "text": "140.61140",
+      "confidence": 92.019112,
+      "accepted": true,
+      "elapsed_ms": 179.1,
+      "words": 1
+    },
+    {
+      "file": "final\\091.png",
+      "expected": "141.67291",
+      "valid": true,
+      "text": "141.67291",
+      "confidence": 92.813431,
+      "accepted": true,
+      "elapsed_ms": 155.4,
+      "words": 1
+    },
+    {
+      "file": "final\\092.png",
+      "expected": "142.73442",
+      "valid": true,
+      "text": "142.73442",
+      "confidence": 89.924255,
+      "accepted": true,
+      "elapsed_ms": 177.9,
+      "words": 1
+    },
+    {
+      "file": "final\\093.png",
+      "expected": "143.79593",
+      "valid": true,
+      "text": "143.79593",
+      "confidence": 92.550529,
+      "accepted": true,
+      "elapsed_ms": 197.3,
+      "words": 1
+    },
+    {
+      "file": "final\\094.png",
+      "expected": "144.85744",
+      "valid": true,
+      "text": "144.85744",
+      "confidence": 83.735771,
+      "accepted": false,
+      "elapsed_ms": 169.7,
+      "words": 1
+    },
+    {
+      "file": "final\\095.png",
+      "expected": "145.91895",
+      "valid": true,
+      "text": "145.91895",
+      "confidence": 91.526665,
+      "accepted": true,
+      "elapsed_ms": 163.4,
+      "words": 1
+    },
+    {
+      "file": "final\\096.png",
+      "expected": "146.98046",
+      "valid": true,
+      "text": "146.98046",
+      "confidence": 91.745628,
+      "accepted": true,
+      "elapsed_ms": 205.5,
+      "words": 1
+    },
+    {
+      "file": "final\\097.png",
+      "expected": "147.04197",
+      "valid": true,
+      "text": "147.04197",
+      "confidence": 92.561584,
+      "accepted": true,
+      "elapsed_ms": 214.9,
+      "words": 1
+    },
+    {
+      "file": "final\\098.png",
+      "expected": "148.10348",
+      "valid": true,
+      "text": "148.10348",
+      "confidence": 90.397949,
+      "accepted": true,
+      "elapsed_ms": 183.0,
+      "words": 1
+    },
+    {
+      "file": "final\\099.png",
+      "expected": "149.16499",
+      "valid": true,
+      "text": "149.16499",
+      "confidence": 92.102196,
+      "accepted": true,
+      "elapsed_ms": 163.8,
+      "words": 1
+    },
+    {
+      "file": "final\\100.png",
+      "expected": "150.22650",
+      "valid": true,
+      "text": "150.22650",
+      "confidence": 92.218506,
+      "accepted": true,
+      "elapsed_ms": 213.2,
+      "words": 1
+    },
+    {
+      "file": "final\\101.png",
+      "expected": "151.28801",
+      "valid": true,
+      "text": "151.28801",
+      "confidence": 92.799217,
+      "accepted": true,
+      "elapsed_ms": 194.4,
+      "words": 1
+    },
+    {
+      "file": "final\\102.png",
+      "expected": "152.34952",
+      "valid": true,
+      "text": "152.34952",
+      "confidence": 92.23571,
+      "accepted": true,
+      "elapsed_ms": 180.6,
+      "words": 1
+    },
+    {
+      "file": "final\\103.png",
+      "expected": "153.41103",
+      "valid": true,
+      "text": "153.41103",
+      "confidence": 92.736176,
+      "accepted": true,
+      "elapsed_ms": 155.3,
+      "words": 1
+    },
+    {
+      "file": "final\\104.png",
+      "expected": "154.47254",
+      "valid": true,
+      "text": "154.47254",
+      "confidence": 92.138802,
+      "accepted": true,
+      "elapsed_ms": 182.8,
+      "words": 1
+    },
+    {
+      "file": "final\\105.png",
+      "expected": "155.53405",
+      "valid": true,
+      "text": "155.53405",
+      "confidence": 91.855934,
+      "accepted": true,
+      "elapsed_ms": 190.8,
+      "words": 1
+    },
+    {
+      "file": "final\\106.png",
+      "expected": "156.59556",
+      "valid": true,
+      "text": "156.59556",
+      "confidence": 89.464119,
+      "accepted": true,
+      "elapsed_ms": 185.2,
+      "words": 1
+    },
+    {
+      "file": "final\\107.png",
+      "expected": "157.65707",
+      "valid": true,
+      "text": "157.65707",
+      "confidence": 91.8293,
+      "accepted": true,
+      "elapsed_ms": 169.9,
+      "words": 1
+    },
+    {
+      "file": "final\\108.png",
+      "expected": "158.71858",
+      "valid": true,
+      "text": "158.71858",
+      "confidence": 92.269745,
+      "accepted": true,
+      "elapsed_ms": 176.2,
+      "words": 1
+    },
+    {
+      "file": "final\\109.png",
+      "expected": "159.78009",
+      "valid": true,
+      "text": "159.78009",
+      "confidence": 93.054314,
+      "accepted": true,
+      "elapsed_ms": 182.4,
+      "words": 1
+    },
+    {
+      "file": "final\\110.png",
+      "expected": "160.84160",
+      "valid": true,
+      "text": "160.84160",
+      "confidence": 92.015007,
+      "accepted": true,
+      "elapsed_ms": 197.2,
+      "words": 1
+    },
+    {
+      "file": "final\\111.png",
+      "expected": "161.90311",
+      "valid": true,
+      "text": "161.90311",
+      "confidence": 92.263702,
+      "accepted": true,
+      "elapsed_ms": 198.1,
+      "words": 1
+    },
+    {
+      "file": "final\\112.png",
+      "expected": "162.96462",
+      "valid": true,
+      "text": "162.96462",
+      "confidence": 92.254662,
+      "accepted": true,
+      "elapsed_ms": 158.6,
+      "words": 1
+    },
+    {
+      "file": "final\\113.png",
+      "expected": "163.02613",
+      "valid": true,
+      "text": "163.02613",
+      "confidence": 92.662758,
+      "accepted": true,
+      "elapsed_ms": 156.0,
+      "words": 1
+    },
+    {
+      "file": "final\\114.png",
+      "expected": "164.08764",
+      "valid": true,
+      "text": "164.08764",
+      "confidence": 86.830124,
+      "accepted": true,
+      "elapsed_ms": 166.9,
+      "words": 1
+    },
+    {
+      "file": "final\\115.png",
+      "expected": "165.14915",
+      "valid": true,
+      "text": "165.14915",
+      "confidence": 92.426567,
+      "accepted": true,
+      "elapsed_ms": 174.8,
+      "words": 1
+    },
+    {
+      "file": "final\\116.png",
+      "expected": "166.21066",
+      "valid": true,
+      "text": "166.21066",
+      "confidence": 91.840744,
+      "accepted": true,
+      "elapsed_ms": 174.5,
+      "words": 1
+    },
+    {
+      "file": "final\\117.png",
+      "expected": "167.27217",
+      "valid": true,
+      "text": "167.27217",
+      "confidence": 90.251732,
+      "accepted": true,
+      "elapsed_ms": 168.6,
+      "words": 1
+    },
+    {
+      "file": "final\\118.png",
+      "expected": "168.33368",
+      "valid": true,
+      "text": "168.33368",
+      "confidence": 91.33374,
+      "accepted": true,
+      "elapsed_ms": 231.7,
+      "words": 1
+    },
+    {
+      "file": "final\\119.png",
+      "expected": "169.39519",
+      "valid": true,
+      "text": "169.39519",
+      "confidence": 93.080215,
+      "accepted": true,
+      "elapsed_ms": 184.8,
+      "words": 1
+    },
+    {
+      "file": "final\\120.png",
+      "expected": null,
+      "valid": false,
+      "text": "Po",
+      "confidence": 28.149124,
+      "accepted": false,
+      "elapsed_ms": 164.6,
+      "words": 1
+    },
+    {
+      "file": "final\\121.png",
+      "expected": null,
+      "valid": false,
+      "text": "123456",
+      "confidence": 96.66909,
+      "accepted": false,
+      "elapsed_ms": 199.4,
+      "words": 1
+    },
+    {
+      "file": "final\\122.png",
+      "expected": null,
+      "valid": false,
+      "text": "12.0345",
+      "confidence": 94.948036,
+      "accepted": true,
+      "elapsed_ms": 204.4,
+      "words": 1
+    },
+    {
+      "file": "final\\123.png",
+      "expected": null,
+      "valid": false,
+      "text": "—",
+      "confidence": 30.104912,
+      "accepted": false,
+      "elapsed_ms": 251.2,
+      "words": 1
+    },
+    {
+      "file": "final\\124.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 196.6,
+      "words": 0
+    },
+    {
+      "file": "final\\125.png",
+      "expected": null,
+      "valid": false,
+      "text": "EUR/USD",
+      "confidence": 96.370338,
+      "accepted": false,
+      "elapsed_ms": 164.5,
+      "words": 1
+    },
+    {
+      "file": "final\\126.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 163.5,
+      "words": 0
+    },
+    {
+      "file": "final\\127.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 162.9,
+      "words": 0
+    },
+    {
+      "file": "final\\128.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 178.6,
+      "words": 0
+    },
+    {
+      "file": "final\\129.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 149.0,
+      "words": 0
+    },
+    {
+      "file": "final\\130.png",
+      "expected": null,
+      "valid": false,
+      "text": "Po",
+      "confidence": 24.458588,
+      "accepted": false,
+      "elapsed_ms": 153.9,
+      "words": 1
+    },
+    {
+      "file": "final\\131.png",
+      "expected": null,
+      "valid": false,
+      "text": "123456",
+      "confidence": 96.750824,
+      "accepted": false,
+      "elapsed_ms": 175.5,
+      "words": 1
+    },
+    {
+      "file": "final\\132.png",
+      "expected": null,
+      "valid": false,
+      "text": "12.0345",
+      "confidence": 96.738556,
+      "accepted": true,
+      "elapsed_ms": 172.7,
+      "words": 1
+    },
+    {
+      "file": "final\\133.png",
+      "expected": null,
+      "valid": false,
+      "text": "ooo",
+      "confidence": 65.027283,
+      "accepted": false,
+      "elapsed_ms": 168.7,
+      "words": 1
+    },
+    {
+      "file": "final\\134.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 155.6,
+      "words": 0
+    },
+    {
+      "file": "final\\135.png",
+      "expected": null,
+      "valid": false,
+      "text": "EUR/USD",
+      "confidence": 96.789558,
+      "accepted": false,
+      "elapsed_ms": 200.2,
+      "words": 1
+    },
+    {
+      "file": "final\\136.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 164.3,
+      "words": 0
+    },
+    {
+      "file": "final\\137.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 152.0,
+      "words": 0
+    },
+    {
+      "file": "final\\138.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 142.5,
+      "words": 0
+    },
+    {
+      "file": "final\\139.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 143.5,
+      "words": 0
+    },
+    {
+      "file": "final\\140.png",
+      "expected": null,
+      "valid": false,
+      "text": "Po",
+      "confidence": 33.58609,
+      "accepted": false,
+      "elapsed_ms": 162.6,
+      "words": 1
+    },
+    {
+      "file": "final\\141.png",
+      "expected": null,
+      "valid": false,
+      "text": "123456",
+      "confidence": 96.303116,
+      "accepted": false,
+      "elapsed_ms": 212.9,
+      "words": 1
+    },
+    {
+      "file": "final\\142.png",
+      "expected": null,
+      "valid": false,
+      "text": "12.0345",
+      "confidence": 95.154442,
+      "accepted": true,
+      "elapsed_ms": 172.6,
+      "words": 1
+    },
+    {
+      "file": "final\\143.png",
+      "expected": null,
+      "valid": false,
+      "text": "---",
+      "confidence": 44.184536,
+      "accepted": false,
+      "elapsed_ms": 169.3,
+      "words": 1
+    },
+    {
+      "file": "final\\144.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 166.2,
+      "words": 0
+    },
+    {
+      "file": "final\\145.png",
+      "expected": null,
+      "valid": false,
+      "text": "EUR/USD",
+      "confidence": 96.22448,
+      "accepted": false,
+      "elapsed_ms": 188.3,
+      "words": 1
+    },
+    {
+      "file": "final\\146.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 151.8,
+      "words": 0
+    },
+    {
+      "file": "final\\147.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 156.8,
+      "words": 0
+    },
+    {
+      "file": "final\\148.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 186.6,
+      "words": 0
+    },
+    {
+      "file": "final\\149.png",
+      "expected": null,
+      "valid": false,
+      "text": null,
+      "confidence": null,
+      "accepted": false,
+      "elapsed_ms": 164.3,
+      "words": 0
+    }
+  ]
+}
