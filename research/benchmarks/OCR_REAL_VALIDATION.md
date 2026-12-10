@@ -21,4 +21,17 @@ Congelar el archivo de etiquetas y calcular su SHA-256 local antes de ejecutar e
 
 Reportar denominadores y resultados por muestra: coincidencia exacta sobre las etiquetas `verified`, errores aceptados, rechazos válidos, ambiguas/ilegibles aceptadas, mediana y p95. Marcar explícitamente omisión del primer dígito, movimiento y superposición cuando la anotación independiente lo documente; no inferir la causa solo por el texto OCR. Evaluar imágenes ambiguas sin transcripción como rechazo esperado. Con menos material o sin referencia independiente, informar cobertura y categoría como **no evaluables**, sin extrapolar a precisión real.
 
-El ejecutor existente usa `fixtures/labels.json` de imágenes sintéticas y **no acepta todavía** este CSV real. Antes de ejecutar la evaluación real debe prepararse y probarse un adaptador que respete el formato anterior, no sobrescriba datos y mantenga los resultados locales. No conectar las lecturas a hipótesis ni evaluaciones automáticas.
+## Recolección desde la aplicación (17-E.1)
+
+1. Ejecutar `.\.venv313\Scripts\python.exe src\main.py`, iniciar el receptor y la extensión en la pestaña demo. Esperar un frame. Detener la lectura OCR automática y evitar mirar resultados OCR durante la transcripción.
+2. Pulsar **Muestras demo…**. Sobre la imagen congelada arrastrar un rectángulo pequeño que contenga la etiqueta completa. Revisar el recorte mostrado; descartar cualquier selección con balance, nombres, operaciones o información personal.
+3. Transcribir el precio visible manualmente y elegir `verified`, o elegir `ambiguous`/`illegible` dejando el precio vacío. Marcar la casilla de privacidad y pulsar **Guardar muestra**. El contador indica las muestras existentes. Repetir con nuevos frames y circunstancias variadas, hasta reunir orientativamente 30 recortes. El sistema no puede detectar por sí solo todos los datos privados: la revisión humana es imprescindible.
+4. Los PNG y `labels.csv` quedan en `research/benchmarks/real_private/`, excluidos de Git. El timestamp, cuando existe, es de recepción local, no captura. Si se conocen metadatos de instrumento, producto o temporalidad, se pueden completar manualmente en el CSV antes de congelar las etiquetas, sin datos personales.
+
+El adaptador `run_tesseract_real.py` lee este CSV y guarda resultados exclusivamente en `real_private/`, sin sobrescribir resultados previos. Tras congelar y verificar las etiquetas, puede ejecutarse, desde la raíz del proyecto:
+
+```powershell
+.\.venv313\Scripts\python.exe research\benchmarks\run_tesseract_real.py --exe research\benchmarks\tesseract-experimental\tesseract.exe --output research\benchmarks\real_private\results.json
+```
+
+La evaluación real no se ha ejecutado. No conectar las lecturas a hipótesis ni evaluaciones automáticas.

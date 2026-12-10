@@ -236,6 +236,7 @@ class VisualReaderApp:
         preview_footer = ttk.Frame(preview_frame)
         preview_footer.grid(row=1, column=0, sticky="ew", pady=(8, 0))
         ttk.Button(preview_footer, text="Región…", command=self._select_region).pack(side="right")
+        ttk.Button(preview_footer, text="Muestras demo…", command=self._collect_sample).pack(side="right")
         ttk.Button(preview_footer, text="Historial", command=self._show_history).pack(side="right")
         ttk.Button(preview_footer, text="Calibrar eje", command=self._calibrate_axis).pack(side="right")
         ttk.Button(preview_footer, text="Regi?n OCR", command=self._read_price).pack(side="right")
@@ -514,6 +515,13 @@ class VisualReaderApp:
                 except tk.TclError:
                     pass
         threading.Thread(target=save, daemon=True, name="iqai-demo-result").start()
+
+    def _collect_sample(self):
+        try:
+            from .evidence_collection import open_collector
+        except ImportError:
+            from evidence_collection import open_collector
+        open_collector(self.root, self._latest_frame_bytes, self._latest_frame_at)
 
     def _select_region(self):
         if not self.preview_image:
