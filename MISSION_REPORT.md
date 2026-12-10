@@ -181,3 +181,9 @@ Próximas misiones: (1) contratos causales de identidad, timestamps y privacidad
 - Identidad configurada exclusivamente en este repositorio con el nombre y correo noreply proporcionados por el fundador.
 - Revisados los 41 archivos preparados, `git diff --cached --check` y exclusiones; los entornos, base de datos, documentos originales y respaldos siguen ignorados. Suite previa de INFRA-01-B: 45 pruebas correctas.
 - Se prepara el primer commit local con el mensaje acordado. Ningún push ni publicación se autoriza en esta etapa. La sincronización permanece pendiente de autorización expresa.
+
+## INFRA-01-D — directiva permanente de sincronización
+
+- El propietario autorizó commits y push de cada misión exclusivamente a `main` en el repositorio privado `harupreshenkov/TradingIA`. La autorización es revocable y excluye force push, eliminación de historial, cambios de visibilidad y publicación en otros repositorios.
+- `AGENTS.md` exige pruebas, actualización del informe, revisión de cambios y datos sensibles, verificación de destino privado, commit, push y comprobación del hash remoto. Las pruebas fallidas, privacidad no verificable o riesgo de exposición detienen la publicación.
+- Suite previa al commit: 45 pruebas correctas. Sin cambios de código funcional ni inicio de la misión 17.
