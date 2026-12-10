@@ -1,4 +1,5 @@
 import importlib.util
+import gc
 import io
 import tempfile
 import tkinter as tk
@@ -17,6 +18,10 @@ spec.loader.exec_module(adapter)
 
 
 class EvidenceTests(unittest.TestCase):
+    def tearDown(self):
+        # Tcl objects involved in widget callback cycles must die on this thread.
+        gc.collect()
+
     def test_tk_manual_selection_and_save(self):
         with tempfile.TemporaryDirectory() as temp:
             root = tk.Tk()

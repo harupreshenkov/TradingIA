@@ -69,6 +69,7 @@ class VisualReaderApp:
         self.overlay_var = tk.BooleanVar(value=True)
         self._analysis_queue = queue.Queue(maxsize=1)
         self._analysis_results = queue.Queue(maxsize=1)
+        self._ui_tasks = queue.Queue()
         self._analysis_stop = threading.Event()
         self._analysis_thread = None
         self._last_analysis_submitted_at = None
@@ -466,10 +467,10 @@ class VisualReaderApp:
                     rows = store.db.execute("SELECT id, created_at, direction FROM hypotheses ORDER BY created_at DESC LIMIT 50").fetchall()
                 finally:
                     store.close()
-                self.root.after(0, lambda: choose(rows))
+                self._ui_tasks.put(lambda: choose(rows))
             except Exception as exc:
                 detail = str(exc)
-                self.root.after(0, lambda: messagebox.showerror("Memoria", detail, parent=self.root))
+                self._ui_tasks.put(lambda: messagebox.showerror("Memoria", detail, parent=self.root))
         def choose(rows):
             if not rows:
                 messagebox.showinfo("Resultado demo", "No hay hipótesis guardadas.", parent=self.root)
@@ -505,15 +506,9 @@ class VisualReaderApp:
                     store.close()
             except Exception:
                 logger.exception("No se pudo guardar el resultado demo")
-                try:
-                    self.root.after(0, lambda: messagebox.showerror("Resultado demo", "No se pudo guardar. Revisa el registro.", parent=self.root))
-                except tk.TclError:
-                    pass
+                self._ui_tasks.put(lambda: messagebox.showerror("Resultado demo", "No se pudo guardar. Revisa el registro.", parent=self.root))
             else:
-                try:
-                    self.root.after(0, lambda: messagebox.showinfo("Resultado demo", "Resultado manual guardado.", parent=self.root))
-                except tk.TclError:
-                    pass
+                self._ui_tasks.put(lambda: messagebox.showinfo("Resultado demo", "Resultado manual guardado.", parent=self.root))
         threading.Thread(target=save, daemon=True, name="iqai-demo-result").start()
 
     def _collect_sample(self):
@@ -863,6 +858,8 @@ class VisualReaderApp:
 
     def _poll_receiver(self):
         try:
+            while not self._ui_tasks.empty():
+                self._ui_tasks.get_nowait()()
             self._poll_receiver_cycle()
         except Exception as exc:
             logger.exception("Falló el ciclo de actualización de la vista previa")

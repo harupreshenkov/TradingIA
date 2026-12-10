@@ -99,6 +99,7 @@ class PreviewUpdateTests(unittest.TestCase):
         self.app.overlay_var = FakeVar(False)
         self.app._analysis_queue = queue.Queue(maxsize=1)
         self.app._analysis_results = queue.Queue(maxsize=1)
+        self.app._ui_tasks = queue.Queue()
         self.app._analysis_stop = threading.Event()
         self.app._last_analysis_submitted_at = None
         self.app._latest_analysis = None

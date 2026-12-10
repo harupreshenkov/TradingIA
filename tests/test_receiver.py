@@ -229,13 +229,15 @@ class ReceiverHTTPTests(unittest.TestCase):
         self.assertEqual(state["capture_error"], "receptor no disponible")
 
     def test_non_extension_origin_is_rejected(self):
-        status, _, _ = self.request(
+        status, headers, body = self.request(
             "POST", "/control", b"{}", {
                 "Origin": "https://example.com",
                 "Content-Type": "application/json",
             },
         )
         self.assertEqual(status, 403)
+        self.assertEqual(json.loads(body)["error"], "Origin no autorizado para este receptor.")
+        self.assertNotIn("Access-Control-Allow-Origin", dict(headers))
 
     def test_wrong_extension_id_is_rejected(self):
         status, _, _ = self.request(

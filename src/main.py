@@ -181,6 +181,16 @@ class CaptureRequestHandler(BaseHTTPRequestHandler):
             )
         self._send_json(status, {"error": reason})
 
+    def _discard_small_rejected_body(self):
+        # Closing a Windows TCP socket with an unread request body can reset it
+        # before the client receives the 403. Never drain unbounded input.
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return
+        if 0 < size <= 8192:
+            self.rfile.read(size)
+
     def do_OPTIONS(self):
         requested_method = self.headers.get("Access-Control-Request-Method", "").upper()
         requested_headers = {
@@ -228,9 +238,11 @@ class CaptureRequestHandler(BaseHTTPRequestHandler):
             self._send_error_json(400, "Se requiere una longitud de cuerpo explícita.")
             return
         if not self._origin_allowed():
+            self._discard_small_rejected_body()
             self._send_error_json(403, "Origin no autorizado para este receptor.")
             return
         if not self._extension_id_matches():
+            self._discard_small_rejected_body()
             self._send_error_json(403, "ID de extensión no autorizado.")
             return
 
