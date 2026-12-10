@@ -231,3 +231,12 @@ Se preparó `research/benchmarks/run_tesseract.py`, que utiliza los fixtures exi
 - Final 100: 69/70 exactos, 1 rechazo válido, 0 válidos incorrectos aceptados, 3/30 negativos aceptados. Los tres eran `12.O345` y se leyeron `12.0345`. Cobertura válida 98,57 %, rechazo negativos 90 %, mediana 178,85 ms, p95 214,9 ms, `--version` 37,8 ms. Memoria no medida. Motor no aprobado por aceptar negativos.
 - Benchmark completo y reproducible; no es validación real. `OCR_COMPARISON.md`, `OCR_RESULTS.json`, `tesseract_development.json`, `tesseract_final.json`, `run_tesseract.py` y generador describen resultados. Fixture PNG no publicado conforme `.gitignore`; puede regenerarse.
 - Suite posterior aislada: 46 pruebas correctas. Primera prueba concurrente previa falló por carga OCR y fue repetida sin carga. Captura, SQLite y dependencias de producción sin cambios durante esta misión. Persisten cambios funcionales locales no aprobados de la misión 17, excluidos del commit experimental.
+
+## Misión 17-E — preparación de validación real
+
+- Repositorio en `main`, HEAD inicial `5747b6b9f946152e0e515606efbd11f5975869ee`; se conservan sin publicar cambios previos en `src/price_ocr.py` y pruebas OCR, además del instalador y Tesseract experimental.
+- Tesseract `v5.5.3.20260724`, modelos `eng` y `osd`, confirmado en `research/benchmarks/tesseract-experimental/`.
+- El inventario dentro del proyecto, excluyendo entornos, restauraciones, instalador y banco sintético, no encontró imágenes reales. No se han inspeccionado carpetas privadas externas al proyecto y no existen resultados reales ni etiquetas independientes verificadas.
+- Creado `research/benchmarks/OCR_REAL_VALIDATION.md` con procedimiento de recorte seguro, etiquetado humano independiente y formato de datos. El adaptador para CSV real y el benchmark permanecen pendientes; no se cambia captura ni producción.
+- Punto local: `restore_points/pre_mision17e_20261210_143254.zip`. La evaluación de la misión queda bloqueada por ausencia de muestras reales con procedencia y transcripciones independientes.
+- Suite completa ejecutada por separado: 46 pruebas aprobadas. `git check-ignore` confirmó la exclusión de imágenes y etiquetas privadas y del ejecutable experimental; no se ha efectuado evaluación real ni integración Tesseract-worker-SQLite.

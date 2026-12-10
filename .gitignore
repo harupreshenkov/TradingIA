@@ -65,4 +65,7 @@ Thumbs.db
 
 # Documentos sin autorización de redistribución
 research/documents/
+research/benchmarks/real_private/
+research/benchmarks/downloads/
+research/benchmarks/tesseract-experimental/
 *.pdf
