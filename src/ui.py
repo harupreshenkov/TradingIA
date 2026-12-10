@@ -81,6 +81,9 @@ class VisualReaderApp:
         self.market_context = MarketContext()
         self.manual_calibration = None
         self._latest_frame_bytes = None
+        self._lab_snapshot = None
+        self._lab_stop = None
+        self._lab_thread = None
         self._ocr_region = None
         self._ocr_enabled = False
         self._ocr_queue = queue.Queue(maxsize=1)
@@ -238,6 +241,8 @@ class VisualReaderApp:
         preview_footer.grid(row=1, column=0, sticky="ew", pady=(8, 0))
         ttk.Button(preview_footer, text="Región…", command=self._select_region).pack(side="right")
         ttk.Button(preview_footer, text="Muestras demo…", command=self._collect_sample).pack(side="right")
+        ttk.Button(preview_footer, text="Laboratorio…", command=self._start_observation_lab).pack(side="right")
+        ttk.Button(preview_footer, text="Detener lab", command=self._stop_observation_lab).pack(side="right")
         ttk.Button(preview_footer, text="Historial", command=self._show_history).pack(side="right")
         ttk.Button(preview_footer, text="Calibrar eje", command=self._calibrate_axis).pack(side="right")
         ttk.Button(preview_footer, text="Regi?n OCR", command=self._read_price).pack(side="right")
@@ -518,6 +523,62 @@ class VisualReaderApp:
             from evidence_collection import open_collector
         open_collector(self.root, self._latest_frame_bytes, self._latest_frame_at)
 
+    def _start_observation_lab(self):
+        if self._lab_thread and self._lab_thread.is_alive():
+            messagebox.showinfo('Laboratorio', 'Ya existe una sesión experimental activa.', parent=self.root)
+            return
+        with self._session_lock:
+            session = self._canonical_session
+        if not session or not self.manual_region or not self.receiver_enabled:
+            messagebox.showinfo('Laboratorio', 'Inicia la captura, espera el análisis y selecciona una región manual del gráfico.', parent=self.root)
+            return
+        if not messagebox.askyesno('Privacidad', '¿Confirmas que la región manual contiene solo gráfico y no incluye saldo, operaciones ni datos personales? Se guardarán recortes locales.', parent=self.root):
+            return
+        duration = simpledialog.askinteger('Laboratorio', 'Duración en segundos (1–600):', minvalue=1, maxvalue=600, parent=self.root)
+        if duration is None: return
+        interval = simpledialog.askinteger('Laboratorio', 'Intervalo en segundos (5–600):', minvalue=5, maxvalue=600, parent=self.root)
+        if interval is None: return
+        horizon = simpledialog.askinteger('Laboratorio', 'Horizonte en segundos (1–60):', initialvalue=30, minvalue=1, maxvalue=60, parent=self.root)
+        if horizon is None: return
+        region = tuple(self.manual_region)
+        stop = self._lab_stop = threading.Event()
+        def worker():
+            try:
+                try:
+                    from .observation_lab import ObservationLab
+                except ImportError:
+                    from observation_lab import ObservationLab
+                lab = ObservationLab(LAB_FILE)
+                run = None
+                try:
+                    started, monotonic = time.time(), time.monotonic()
+                    run = lab.start(session, started, duration, interval, horizon, region)
+                    self._ui_tasks.put(lambda: messagebox.showinfo('Laboratorio', f'Experimento iniciado: {run}', parent=self.root))
+                    while not stop.is_set():
+                        now = time.time()
+                        if abs((now-started)-(time.monotonic()-monotonic)) > 2:
+                            logger.warning('Laboratorio detenido por discontinuidad del reloj')
+                            break
+                        with self._session_lock:
+                            same_session = self._canonical_session == session
+                        snapshot = self._lab_snapshot if same_session and self.receiver_enabled and self.manual_region == region else None
+                        if not lab.tick(run, now, snapshot):
+                            return
+                        stop.wait(.1)
+                finally:
+                    if run:
+                        lab.stop(run, time.time())
+                    lab.close()
+            except Exception:
+                logger.exception('Falló el laboratorio de observación')
+                self._ui_tasks.put(lambda: messagebox.showerror('Laboratorio', 'Error del experimento; revisa el registro.', parent=self.root))
+        self._lab_thread = threading.Thread(target=worker, daemon=True, name='iqai-observation-lab')
+        self._lab_thread.start()
+
+    def _stop_observation_lab(self):
+        if self._lab_stop:
+            self._lab_stop.set()
+
     def _select_region(self):
         if not self.preview_image:
             messagebox.showinfo("Región", "Espera a recibir una imagen.", parent=self.root)
@@ -653,6 +714,8 @@ class VisualReaderApp:
         self._schedule_analysis(frame)
         self._latest_frame_at = received
         self._latest_frame_bytes = frame
+        with self._session_lock:
+            self._lab_snapshot = (frame, received, self._canonical_session)
         if self._ocr_enabled and self._ocr_region and time.monotonic()-self._ocr_last_schedule >= 1:
             with self._session_lock:
                 session = self._canonical_session
@@ -954,6 +1017,9 @@ class VisualReaderApp:
 
     def on_close(self):
         self._closing = True
+        self._stop_observation_lab()
+        if self._lab_thread:
+            self._lab_thread.join(timeout=3)
         self._analysis_stop.set()
         self.server.update_state(receiver_enabled=False, stop_requested=True)
         self.server.shutdown()
