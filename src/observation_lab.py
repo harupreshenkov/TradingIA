@@ -126,5 +126,12 @@ class ObservationLab:
                         self._evidence(run,window,phase,due,now,session,json.loads(region_json),None,'experimento detenido')
             self.db.execute("UPDATE observation_runs SET state='detenido' WHERE id=?", (run,))
 
+    def progress(self, run):
+        return self.db.execute('''SELECT count(*),count(d.window_id),
+            sum(CASE WHEN p.window_id IS NOT NULL THEN 1 ELSE 0 END)
+            FROM observation_windows w LEFT JOIN window_decisions d ON d.window_id=w.id
+            LEFT JOIN window_evidence p ON p.window_id=w.id AND p.phase='posterior'
+            WHERE w.run_id=?''', (run,)).fetchone()
+
     def close(self):
         self.db.close()

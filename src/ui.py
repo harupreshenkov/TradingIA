@@ -209,6 +209,8 @@ class VisualReaderApp:
         self.dot_id = self.status_dot.create_oval(1, 1, 11, 11, fill=self.colors["red"], outline="")
         self.status_var = tk.StringVar(value="Receptor detenido")
         ttk.Label(status_frame, textvariable=self.status_var).pack(side="left")
+        self.lab_status_var = tk.StringVar(value='Laboratorio: detenido')
+        ttk.Label(status_frame, textvariable=self.lab_status_var, style='Muted.TLabel').pack(side='left', padx=12)
         self.tab_var = tk.StringVar(value="Pestaña: —")
         ttk.Label(status_frame, textvariable=self.tab_var, style="Muted.TLabel").pack(side="right")
         metrics_frame = ttk.Frame(outer)
@@ -241,6 +243,7 @@ class VisualReaderApp:
         preview_footer.grid(row=1, column=0, sticky="ew", pady=(8, 0))
         ttk.Button(preview_footer, text="Región…", command=self._select_region).pack(side="right")
         ttk.Button(preview_footer, text="Muestras demo…", command=self._collect_sample).pack(side="right")
+        ttk.Button(preview_footer, text="Revisión ciega…", command=self._review_lab).pack(side="right")
         ttk.Button(preview_footer, text="Laboratorio…", command=self._start_observation_lab).pack(side="right")
         ttk.Button(preview_footer, text="Detener lab", command=self._stop_observation_lab).pack(side="right")
         ttk.Button(preview_footer, text="Historial", command=self._show_history).pack(side="right")
@@ -542,6 +545,7 @@ class VisualReaderApp:
         if horizon is None: return
         region = tuple(self.manual_region)
         stop = self._lab_stop = threading.Event()
+        self.lab_status_var.set('Laboratorio: iniciando…')
         def worker():
             try:
                 try:
@@ -554,23 +558,36 @@ class VisualReaderApp:
                     started, monotonic = time.time(), time.monotonic()
                     run = lab.start(session, started, duration, interval, horizon, region)
                     self._ui_tasks.put(lambda: messagebox.showinfo('Laboratorio', f'Experimento iniciado: {run}', parent=self.root))
+                    previous = None
                     while not stop.is_set():
                         now = time.time()
                         if abs((now-started)-(time.monotonic()-monotonic)) > 2:
                             logger.warning('Laboratorio detenido por discontinuidad del reloj')
+                            self._ui_tasks.put(lambda: self.lab_status_var.set('Laboratorio: detenido por reloj'))
                             break
                         with self._session_lock:
                             same_session = self._canonical_session == session
                         snapshot = self._lab_snapshot if same_session and self.receiver_enabled and self.manual_region == region else None
-                        if not lab.tick(run, now, snapshot):
+                        active = lab.tick(run, now, snapshot)
+                        progress = lab.progress(run)
+                        if progress != previous:
+                            total, decisions, outcomes = progress
+                            text = f'Laboratorio: ventanas {decisions}/{total} · posteriores {outcomes}/{total}'
+                            self._ui_tasks.put(lambda text=text: self.lab_status_var.set(text))
+                            previous = progress
+                        if not active:
+                            self._ui_tasks.put(lambda: self.lab_status_var.set('Laboratorio: finalizado'))
                             return
                         stop.wait(.1)
                 finally:
                     if run:
                         lab.stop(run, time.time())
+                        if stop.is_set():
+                            self._ui_tasks.put(lambda: self.lab_status_var.set('Laboratorio: detenido'))
                     lab.close()
             except Exception:
                 logger.exception('Falló el laboratorio de observación')
+                self._ui_tasks.put(lambda: self.lab_status_var.set('Laboratorio: error'))
                 self._ui_tasks.put(lambda: messagebox.showerror('Laboratorio', 'Error del experimento; revisa el registro.', parent=self.root))
         self._lab_thread = threading.Thread(target=worker, daemon=True, name='iqai-observation-lab')
         self._lab_thread.start()
@@ -578,6 +595,13 @@ class VisualReaderApp:
     def _stop_observation_lab(self):
         if self._lab_stop:
             self._lab_stop.set()
+
+    def _review_lab(self):
+        try:
+            from .evidence_review import open_review
+        except ImportError:
+            from evidence_review import open_review
+        open_review(self.root, LAB_FILE)
 
     def _select_region(self):
         if not self.preview_image:
