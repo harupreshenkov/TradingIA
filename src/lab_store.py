@@ -31,6 +31,7 @@ class LabStore:
         CREATE TABLE IF NOT EXISTS corrections (id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id), entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, created_at TEXT NOT NULL, author TEXT NOT NULL, reason TEXT NOT NULL, corrected_json TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS experiment_trials (id TEXT PRIMARY KEY, hypothesis_id TEXT NOT NULL UNIQUE REFERENCES hypotheses(id), interpretation_id TEXT NOT NULL UNIQUE REFERENCES interpretations(id), initial_reference_id TEXT REFERENCES experimental_references(id), registered_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS experiment_outcomes (trial_id TEXT PRIMARY KEY REFERENCES experiment_trials(id), evaluated_at TEXT NOT NULL, movement TEXT NOT NULL, final_reference_id TEXT REFERENCES experimental_references(id), reason TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS observation_frame_links (observation_id TEXT PRIMARY KEY REFERENCES observations(id), frame_id TEXT NOT NULL UNIQUE, sha256 TEXT NOT NULL, received REAL NOT NULL, generation INTEGER NOT NULL, session_id TEXT NOT NULL REFERENCES sessions(id));
         ''')
         columns = {row[1] for row in self.db.execute('PRAGMA table_info(sessions)')}
         for column in ('market', 'product'):
@@ -46,13 +47,19 @@ class LabStore:
         self.db.commit()
         return sid
 
-    def record(self, session, result, tracking, title='', timeframe=None, instrument=None):
+    def record(self, session, result, tracking, title='', timeframe=None, instrument=None, frame_identity=None):
         self._check_context(session, instrument, timeframe)
         oid=uuid4().hex; now=utcnow()
         data=json.dumps(result,ensure_ascii=False)
         with self.db:
             self.db.execute('INSERT INTO observations VALUES (?,?,?,?,?,?,?,?,0)',
                 (oid,session,now,instrument,timeframe,result.get('quality'),tracking['status'],data))
+            if frame_identity is not None:
+                frame_id, digest, received, generation, frame_session = frame_identity
+                if frame_session != session:
+                    raise ValueError('Frame y sesión incompatibles')
+                self.db.execute('INSERT INTO observation_frame_links VALUES (?,?,?,?,?,?)',
+                                (oid,frame_id,digest,received,generation,session))
             for c in tracking['candles']:
                 self.db.execute('INSERT INTO candles VALUES (?,?,?,?)',(oid,c['id'],c.get('closure'),json.dumps(c,ensure_ascii=False)))
             if tracking['candles']:

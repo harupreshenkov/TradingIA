@@ -1,4 +1,5 @@
 import io
+import hashlib
 import json
 import logging
 import queue
@@ -8,6 +9,8 @@ import tkinter as tk
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
 from urllib.parse import unquote
+from uuid import uuid4
+from dataclasses import dataclass
 
 from PIL import Image
 
@@ -29,6 +32,22 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
 logger = logging.getLogger("iqai.receiver")
+
+
+@dataclass(frozen=True)
+class FrameReceipt:
+    data: bytes
+    title: str
+    received: float
+    frame_id: str
+    sha256: str
+
+    # Preserve the existing three-item receiver interface.
+    def __iter__(self):
+        return iter((self.data, self.title, self.received))
+
+    def __getitem__(self, index):
+        return (self.data, self.title, self.received)[index]
 
 
 class CaptureHTTPServer(ThreadingHTTPServer):
@@ -90,19 +109,20 @@ class CaptureHTTPServer(ThreadingHTTPServer):
 
     def submit_frame(self, frame, title, processing_ms=0.0):
         captured_at = time.time()
+        receipt = FrameReceipt(frame, title, captured_at, uuid4().hex, hashlib.sha256(frame).hexdigest())
         dropped = False
         with self.state_lock:
             if not self.receiver_enabled or self.stop_requested:
                 return False
             try:
-                self.frame_queue.put_nowait((frame, title, captured_at))
+                self.frame_queue.put_nowait(receipt)
             except queue.Full:
                 try:
                     self.frame_queue.get_nowait()
                     dropped = True
                 except queue.Empty:
                     pass
-                self.frame_queue.put_nowait((frame, title, captured_at))
+                self.frame_queue.put_nowait(receipt)
 
             self.frames_received_total += 1
             if dropped:

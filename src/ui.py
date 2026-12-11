@@ -82,6 +82,7 @@ class VisualReaderApp:
         self.manual_calibration = None
         self._latest_frame_bytes = None
         self._lab_snapshot = None
+        self._analysed_snapshot = None
         self._lab_stop = None
         self._lab_thread = None
         self._ocr_region = None
@@ -355,6 +356,7 @@ class VisualReaderApp:
                 self.manual_calibration = None
                 self._latest_analysis = None
                 self._discard_analysis_frames()
+                self._discard_pending_frames()
             self.market_var.set(f"Mercado manual: {context.instrument or 'desconocido'} · {context.market} · "
                 f"{context.timeframe or 'temporalidad desconocida'} · Calibración: no disponible")
             dialog.destroy()
@@ -556,7 +558,8 @@ class VisualReaderApp:
                 run = None
                 try:
                     started, monotonic = time.time(), time.monotonic()
-                    run = lab.start(session, started, duration, interval, horizon, region)
+                    generation = self._analysis_generation
+                    run = lab.start(session, started, duration, interval, horizon, region, generation=generation)
                     self._ui_tasks.put(lambda: messagebox.showinfo('Laboratorio', f'Experimento iniciado: {run}', parent=self.root))
                     previous = None
                     while not stop.is_set():
@@ -566,9 +569,10 @@ class VisualReaderApp:
                             self._ui_tasks.put(lambda: self.lab_status_var.set('Laboratorio: detenido por reloj'))
                             break
                         with self._session_lock:
-                            same_session = self._canonical_session == session
-                        snapshot = self._lab_snapshot if same_session and self.receiver_enabled and self.manual_region == region else None
-                        active = lab.tick(run, now, snapshot)
+                            compatible = self._canonical_session == session and self._analysis_generation == generation
+                            snapshot = self._lab_snapshot if compatible and self.receiver_enabled and self.manual_region == region else None
+                            analysed = self._analysed_snapshot if compatible and self.receiver_enabled and self.manual_region == region else None
+                        active = lab.tick(run, now, snapshot, analysed)
                         progress = lab.progress(run)
                         if progress != previous:
                             total, decisions, outcomes = progress
@@ -722,24 +726,26 @@ class VisualReaderApp:
             error = None
         except Exception as exc:
             view, decoded_ms, error = None, 0.0, str(exc)
-        result = (view, frame, title, received, decoded_ms, generation, error)
+        result = (view, frame, title, received, decoded_ms, generation, error, item if hasattr(item, 'frame_id') else None)
         if self._replace_latest(self._prepared, result):
             self._preview_drops += 1
             if self._preview_drops % 25 == 1:
                 logger.warning("Vista saturada: %s imágenes sustituidas", self._preview_drops)
 
     def _render_frame(self, prepared):
-        view, frame, title, received, self._decode_ms, generation, error = prepared
+        view, frame, title, received, self._decode_ms, generation, error, receipt = prepared
         if generation != self._analysis_generation:
             return
         if error:
             raise ValueError(error)
         render_started = time.perf_counter()
-        self._schedule_analysis(frame)
+        with self._session_lock:
+            session = self._canonical_session
+        self._schedule_analysis(frame, receipt, session)
         self._latest_frame_at = received
         self._latest_frame_bytes = frame
         with self._session_lock:
-            self._lab_snapshot = (frame, received, self._canonical_session)
+            self._lab_snapshot = (frame, received, self._canonical_session, receipt, generation)
         if self._ocr_enabled and self._ocr_region and time.monotonic()-self._ocr_last_schedule >= 1:
             with self._session_lock:
                 session = self._canonical_session
@@ -771,14 +777,14 @@ class VisualReaderApp:
             return True
         return False
 
-    def _schedule_analysis(self, frame_bytes):
+    def _schedule_analysis(self, frame_bytes, receipt=None, session=None):
         now = time.monotonic()
         if (self._last_analysis_submitted_at is not None and
                 now - self._last_analysis_submitted_at < ANALYSIS_INTERVAL_SECONDS):
             return
         self._last_analysis_submitted_at = now
         self._replace_latest(
-            self._analysis_queue, (frame_bytes, self._analysis_generation)
+            self._analysis_queue, (frame_bytes, self._analysis_generation, receipt, session) if receipt else (frame_bytes, self._analysis_generation)
         )
 
     def _analysis_worker(self):
@@ -793,7 +799,9 @@ class VisualReaderApp:
             logger.exception("No se pudo abrir la memoria experimental")
         while not self._analysis_stop.is_set():
             try:
-                frame_bytes, generation = self._analysis_queue.get(timeout=0.1)
+                work = self._analysis_queue.get(timeout=0.1)
+                frame_bytes, generation = work[:2]
+                receipt, queued_session = work[2:] if len(work) == 4 else (None, None)
             except queue.Empty:
                 continue
             if self._analysis_stop.is_set():
@@ -819,12 +827,15 @@ class VisualReaderApp:
                 result["market_context"] = context.to_dict()
                 result["calibration"] = {"status": "indeterminado", "reason": "Eje y etiquetas no verificados."}
                 with self._session_lock:
-                    if store and session and session == self._canonical_session and generation == self._analysis_generation and self.receiver_enabled:
+                    if store and session and session == self._canonical_session and (queued_session is None or queued_session == session) and generation == self._analysis_generation and self.receiver_enabled:
+                        identity = (receipt.frame_id, receipt.sha256, receipt.received, generation, session) if receipt else None
                         observation = store.record(session, result, tracking, title,
                                                    timeframe=context.timeframe or None,
-                                                   instrument=context.instrument or None)
+                                                   instrument=context.instrument or None, frame_identity=identity)
                         report = interpret(result)
                         interpretation = store.record_interpretation(session, observation, report)
+                        if receipt:
+                            self._analysed_snapshot = (frame_bytes, receipt.received, session, receipt, generation, interpretation)
                         if report["state"] in {"ALZA", "BAJA"} and report["state"] != previous_idea:
                             store.create_hypothesis(session, observation, report, interpretation)
                         previous_idea = report["state"]

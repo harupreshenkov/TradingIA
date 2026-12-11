@@ -1,5 +1,6 @@
 """Prospective, passive window enumeration with locally confined crop evidence."""
 import io
+import hashlib
 import json
 import math
 import sqlite3
@@ -28,12 +29,14 @@ class ObservationLab:
         CREATE TABLE IF NOT EXISTS window_decisions (window_id TEXT PRIMARY KEY REFERENCES observation_windows(id), recorded REAL NOT NULL, state TEXT NOT NULL, interpretation_id TEXT REFERENCES interpretations(id), frozen_json TEXT, reason TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS window_evidence (id TEXT PRIMARY KEY, window_id TEXT NOT NULL REFERENCES observation_windows(id), phase TEXT NOT NULL, recorded REAL NOT NULL, received REAL, file TEXT, reason TEXT NOT NULL, verification TEXT NOT NULL DEFAULT 'no_verificado', UNIQUE(window_id,phase));
         CREATE TABLE IF NOT EXISTS evidence_reviews (evidence_id TEXT PRIMARY KEY REFERENCES window_evidence(id), reviewed_at REAL NOT NULL, status TEXT NOT NULL, manual_price TEXT, reviewer TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS run_frame_generations (run_id TEXT PRIMARY KEY REFERENCES observation_runs(id), generation INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS evidence_frame_links (evidence_id TEXT PRIMARY KEY REFERENCES window_evidence(id), frame_id TEXT NOT NULL, sha256 TEXT NOT NULL, received REAL NOT NULL, generation INTEGER NOT NULL, session_id TEXT NOT NULL REFERENCES sessions(id));
         CREATE TRIGGER IF NOT EXISTS protect_window_decision_update BEFORE UPDATE ON window_decisions BEGIN SELECT RAISE(ABORT,'immutable decision'); END;
         CREATE TRIGGER IF NOT EXISTS protect_window_decision_delete BEFORE DELETE ON window_decisions BEGIN SELECT RAISE(ABORT,'immutable decision'); END;
         ''')
         self.root = Path(evidence_root)
 
-    def start(self, session, started, duration, interval, horizon, region):
+    def start(self, session, started, duration, interval, horizon, region, generation=None):
         if not (isinstance(duration, int) and isinstance(interval, int) and isinstance(horizon, int) and 1 <= duration <= 600 and 5 <= interval <= 600 and 1 <= horizon <= 60 and math.ceil(duration / interval) <= MAX_WINDOWS):
             raise ValueError('Límites: duración 1–600 s, intervalo 5–600 s, horizonte 1–60 s y máximo 120 ventanas.')
         if len(region) != 4 or not (0 <= region[0] < region[2] <= 1 and 0 <= region[1] < region[3] <= 1):
@@ -43,6 +46,8 @@ class ObservationLab:
         run = uuid4().hex
         with self.db:
             self.db.execute('INSERT INTO observation_runs VALUES (?,?,?,?,?,?,?,?)', (run, session, started, duration, interval, horizon, json.dumps(region), 'activo'))
+            if generation is not None:
+                self.db.execute('INSERT INTO run_frame_generations VALUES (?,?)', (run, generation))
             self.db.executemany('INSERT INTO observation_windows VALUES (?,?,?,?)', [(uuid4().hex, run, n, started+n*interval) for n in range(math.ceil(duration/interval))])
         return run
 
@@ -55,8 +60,13 @@ class ObservationLab:
         if not reason and (not snapshot or snapshot[2] != session):
             reason = 'sin frame o sesión incompatible'
         if not reason:
-            frame, received, _ = snapshot
-            if not 0 <= due-received <= 5:
+            frame, received = snapshot[:2]
+            receipt = snapshot[3] if len(snapshot) > 3 else None
+            generation = snapshot[4] if len(snapshot) > 4 else None
+            expected = self.db.execute('SELECT generation FROM run_frame_generations WHERE run_id=?', (run,)).fetchone()
+            if not receipt or not expected or generation != expected[0] or receipt.data != frame or receipt.received != received or hashlib.sha256(frame).hexdigest() != receipt.sha256:
+                reason = 'identidad de frame incompatible o desconocida'
+            elif not 0 <= due-received <= 5:
                 reason = 'frame futuro u obsoleto'
             else:
                 try:
@@ -78,8 +88,11 @@ class ObservationLab:
                 except (OSError, ValueError) as exc:
                     reason = 'error de recorte: ' + type(exc).__name__
         self.db.execute('INSERT INTO window_evidence VALUES (?,?,?,?,?,?,?,?)', (evidence_id,window,phase,now,received,relative,reason,'no_verificado'))
+        if relative:
+            self.db.execute('INSERT INTO evidence_frame_links VALUES (?,?,?,?,?,?)', (evidence_id,receipt.frame_id,receipt.sha256,received,generation,session))
+        return reason
 
-    def tick(self, run, now, snapshot):
+    def tick(self, run, now, snapshot, analysed=None):
         row = self.db.execute('SELECT session_id,horizon,region_json,state,started,duration FROM observation_runs WHERE id=?', (run,)).fetchone()
         if not row or row[3] != 'activo':
             return False
@@ -101,10 +114,19 @@ class ObservationLab:
                             decision = None
                         if not decision:
                             reason = 'sin interpretación reciente'
+                    if decision:
+                        link = self.db.execute('''SELECT f.frame_id,f.sha256,f.received,f.generation,f.session_id
+                            FROM interpretations i JOIN observation_frame_links f ON f.observation_id=i.observation_id
+                            WHERE i.id=?''', (decision[0],)).fetchone()
+                        receipt = analysed[3] if analysed and len(analysed) >= 6 else None
+                        if not link or not receipt or analysed[5] != decision[0] or link != (receipt.frame_id,receipt.sha256,analysed[1],analysed[4],analysed[2]):
+                            reason = 'interpretación sin frame exacto disponible'
+                    evidence_reason = self._evidence(run,window,'inicial',due,now,session,region,analysed if decision and not reason else None,reason)
+                    if evidence_reason:
+                        reason = evidence_reason
                     data = json.loads(decision[1]) if decision else {}
-                    state = data.get('state', 'AUSENCIA') if decision else 'AUSENCIA'
+                    state = 'INDETERMINADO' if reason else data.get('state', 'INDETERMINADO')
                     self.db.execute('INSERT INTO window_decisions VALUES (?,?,?,?,?,?)', (window,now,state,decision[0] if decision else None,decision[1] if decision else None,reason))
-                    self._evidence(run,window,'inicial',due,now,session,region,snapshot)
                 final_due = due+horizon
                 if now >= final_due and not self.db.execute("SELECT 1 FROM window_evidence WHERE window_id=? AND phase='posterior'", (window,)).fetchone():
                     self._evidence(run,window,'posterior',final_due,now,session,region,snapshot)

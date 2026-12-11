@@ -1,4 +1,5 @@
 import io
+import hashlib
 import gc
 import sqlite3
 import tempfile
@@ -9,6 +10,7 @@ from unittest.mock import patch
 from PIL import Image
 from src.evidence_review import BlindReview, open_review
 from src.lab_store import LabStore
+from src.main import FrameReceipt
 from src.observation_lab import ObservationLab, iso
 from tools.lab_summary import summarize
 
@@ -20,13 +22,15 @@ class ReviewTests(unittest.TestCase):
         path = Path(directory)/'lab.sqlite3'
         store = LabStore(path); session = store.start_session(instrument='SYNTH')
         data = io.BytesIO(); Image.new('RGB',(90,60),'white').save(data,'JPEG')
+        receipt = FrameReceipt(data.getvalue(),'demo',100,'frame1',hashlib.sha256(data.getvalue()).hexdigest())
         lab = ObservationLab(path,Path(directory)/'private')
         with patch('src.lab_store.utcnow',return_value=iso(100)):
-            obs = store.record(session,{'patterns':[]},{'status':'x','candles':[]})
-            store.record_interpretation(session,obs,{'state':'ALZA','version':'test'})
-        run = lab.start(session,100,5,5,2,(0,0,1,1))
-        lab.tick(run,100,(data.getvalue(),100,session))
-        lab.tick(run,102,(data.getvalue(),102,session))
+            obs = store.record(session,{'patterns':[]},{'status':'x','candles':[]},frame_identity=('frame1',receipt.sha256,100,1,session))
+            iid = store.record_interpretation(session,obs,{'state':'ALZA','version':'test'})
+        run = lab.start(session,100,5,5,2,(0,0,1,1),generation=1)
+        lab.tick(run,100,(data.getvalue(),100,session,receipt,1),(data.getvalue(),100,session,receipt,1,iid))
+        later = FrameReceipt(data.getvalue(),'demo',102,'frame2',receipt.sha256)
+        lab.tick(run,102,(data.getvalue(),102,session,later,1))
         return path,store,lab,run
 
     def test_duplicate_review_retains_each_evidence_and_no_verification(self):
