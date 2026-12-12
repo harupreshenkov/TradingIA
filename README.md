@@ -1,6 +1,8 @@
 # IQ Option Visual Reader 0.3
 
-Captura exclusivamente el vídeo de la pestaña que el usuario elige desde el icono de Chrome y presenta imágenes localmente en la aplicación Python. Incluye un prototipo heurístico de observación de píxeles. No captura audio, no guarda imágenes y no interactúa con IQ Option.
+Captura exclusivamente el vídeo de la pestaña que el usuario elige desde el icono de Chrome y presenta imágenes localmente en la aplicación Python. Incluye un prototipo heurístico de observación de píxeles. No captura audio ni interactúa con IQ Option; las herramientas de evidencia pueden guardar recortes locales con intervención del usuario.
+
+La ventana principal ofrece **Abrir/cerrar scanner** para mostrar un panel flotante experimental de observación demo. El panel comparte conexión, contexto e interpretación con la aplicación; su opción **Mantener siempre visible** es voluntaria y cerrarlo no detiene la captura. Los estados ALZA y BAJA son descripciones heurísticas no validadas, no instrucciones de operación. El laboratorio puede guardar recortes locales únicamente cuando se habilita y se aprueba una región manual.
 
 ## Requisitos
 

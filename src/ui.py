@@ -85,6 +85,7 @@ class VisualReaderApp:
         self._analysed_snapshot = None
         self._lab_stop = None
         self._lab_thread = None
+        self._floating_scanner = None
         self._ocr_region = None
         self._ocr_enabled = False
         self._ocr_queue = queue.Queue(maxsize=1)
@@ -133,7 +134,7 @@ class VisualReaderApp:
         threading.Thread(target=self._continuous_ocr_worker, name="iqai-continuous-ocr", daemon=True).start()
         threading.Thread(target=self._prepare_worker, daemon=True, name="iqai-preview").start()
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
-        self.root.after(UI_POLL_INTERVAL_MS, self._poll_receiver)
+        self._poll_after_id = self.root.after(UI_POLL_INTERVAL_MS, self._poll_receiver)
 
     def _configure_style(self):
         style = ttk.Style(self.root)
@@ -173,6 +174,7 @@ class VisualReaderApp:
         header = ttk.Frame(outer)
         header.grid(row=0, column=0, sticky="ew")
         ttk.Label(header, text="IQ Option Visual Reader", style="Title.TLabel").pack(side="left")
+        ttk.Button(header, text="Abrir/cerrar scanner", command=self._toggle_floating_scanner).pack(side="left", padx=12)
         ttk.Label(header, text="Modo experimental / demo · Solo observación",
                   style="Muted.TLabel").pack(side="right")
 
@@ -271,6 +273,7 @@ class VisualReaderApp:
         self.tracking_var = tk.StringVar(value="Seguimiento: esperando imagen")
         self.ocr_var = tk.StringVar(value="OCR detenido ? precio desconocido")
         self.market_var = tk.StringVar(value="Mercado: desconocido · Calibración: no disponible")
+        self.scanner_context_var = tk.StringVar(value=self._scanner_context())
         fields = (
             ("Tendencia", self.trend_var),
             ("Velas visibles · antigua → reciente", self.candles_var),
@@ -318,6 +321,30 @@ class VisualReaderApp:
             interval_ms, max_width = DEFAULT_FRAME_INTERVAL_MS, DEFAULT_FRAME_WIDTH
         self.server.update_capture_config(interval_ms, max_width)
 
+    def _scanner_context(self):
+        context = self.market_context
+        return f"{context.instrument or 'Instrumento desconocido'} · {context.market} · {context.horizon_seconds} s (contexto manual)"
+
+    def _toggle_floating_scanner(self):
+        if self._floating_scanner is not None:
+            self._close_floating_scanner()
+            return
+        try:
+            from .floating_scanner import FloatingScanner
+        except ImportError:
+            from floating_scanner import FloatingScanner
+        variables = {'status':self.status_var, 'last_frame':self.last_frame_var,
+                     'tab':self.tab_var, 'context':self.scanner_context_var,
+                     'scenario':self.scenario_var, 'trend':self.trend_var,
+                     'momentum':self.momentum_var, 'candles':self.candles_var,
+                     'patterns':self.patterns_var, 'quality':self.analysis_meta_var}
+        self._floating_scanner = FloatingScanner(self.root, variables, self._close_floating_scanner)
+
+    def _close_floating_scanner(self):
+        panel, self._floating_scanner = self._floating_scanner, None
+        if panel is not None:
+            panel.close()
+
     def _configure_market(self):
         dialog = tk.Toplevel(self.root)
         dialog.title("Contexto de mercado · manual")
@@ -357,6 +384,8 @@ class VisualReaderApp:
                 self._latest_analysis = None
                 self._discard_analysis_frames()
                 self._discard_pending_frames()
+                self._reset_analysis("DATOS INSUFICIENTES · contexto cambiado; esperando análisis.")
+            self.scanner_context_var.set(self._scanner_context())
             self.market_var.set(f"Mercado manual: {context.instrument or 'desconocido'} · {context.market} · "
                 f"{context.timeframe or 'temporalidad desconocida'} · Calibración: no disponible")
             dialog.destroy()
@@ -666,6 +695,7 @@ class VisualReaderApp:
         self.volatility_var.set("—")
         self.scenario_var.set(message)
         self.analysis_meta_var.set("Sin precios OCR ni probabilidades.")
+        self.patterns_var.set("Patrones: sin datos recientes")
 
     def _render_analysis(self, result):
         self.trend_var.set(result["trend"])
@@ -841,6 +871,7 @@ class VisualReaderApp:
                         previous_idea = report["state"]
                         store.expire_due()
                         result["observation_count"], result["indeterminate_count"] = store.counts()
+                result['_source_received_at'] = receipt.received if receipt else None
                 self._replace_latest(self._analysis_results, (result, None, generation))
             except Exception as exc:
                 logger.exception("Falló el análisis visual en segundo plano")
@@ -867,6 +898,13 @@ class VisualReaderApp:
             self.momentum_var.set("—")
             self.volatility_var.set("—")
             self.scenario_var.set(f"ESPERAR: no se pudo analizar la imagen ({error}).")
+            self.patterns_var.set("Patrones: sin datos recientes")
+            self.analysis_meta_var.set("Calidad visual desconocida · análisis no disponible.")
+            return
+        received = result.get('_source_received_at')
+        if received is not None and not 0 <= time.time() - received <= FRAME_STALE_SECONDS:
+            self._latest_analysis = None
+            self._reset_analysis('DATOS INSUFICIENTES · análisis obsoleto.')
             return
         self._latest_analysis = result
         self._render_analysis(result)
@@ -970,12 +1008,17 @@ class VisualReaderApp:
         finally:
             if not self._closing:
                 try:
-                    self.root.after(UI_POLL_INTERVAL_MS, self._poll_receiver)
+                    self._poll_after_id = self.root.after(UI_POLL_INTERVAL_MS, self._poll_receiver)
                 except tk.TclError:
                     logger.debug("La ventana se cerró antes de programar el siguiente ciclo")
 
     def _poll_receiver_cycle(self):
         self._apply_latest_analysis()
+        if self._latest_analysis:
+            received = self._latest_analysis.get('_source_received_at')
+            if received is not None and not 0 <= time.time() - received <= FRAME_STALE_SECONDS:
+                self._latest_analysis = None
+                self._reset_analysis('DATOS INSUFICIENTES · análisis obsoleto.')
         try:
             reading = self._ocr_results.get_nowait()
             if reading['state'] == 'observado_no_verificado': self._ocr_accepted += 1
@@ -1052,6 +1095,10 @@ class VisualReaderApp:
 
     def on_close(self):
         self._closing = True
+        if self._poll_after_id is not None:
+            self.root.after_cancel(self._poll_after_id)
+            self._poll_after_id = None
+        self._close_floating_scanner()
         self._stop_observation_lab()
         if self._lab_thread:
             self._lab_thread.join(timeout=3)
