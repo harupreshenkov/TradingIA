@@ -1,5 +1,6 @@
 import gc
 import tempfile
+import threading
 import time
 import tkinter as tk
 import unittest
@@ -7,9 +8,28 @@ from pathlib import Path
 from unittest.mock import patch
 
 from src.ui import VisualReaderApp
+from src.floating_scanner import compact_view, COLORS
 
 
 class FloatingScannerTests(unittest.TestCase):
+    def test_compact_states_and_disconnect(self):
+        for name in ('ALZA','BAJA','ESPERAR','DATOS INSUFICIENTES'):
+            view = compact_view('Conectado · recibiendo imágenes',
+                f'Hipótesis no validada: {name} · Explicación breve.\nCoordenadas 5,6',
+                'EUR/USD · OTC · 30 s (contexto manual)', 'Lateral', 'Suave',
+                'Patrones candidatos: doji (evidencia larga); otro (detalles)')
+            self.assertEqual(view['state'],name)
+            self.assertIn(name,COLORS)
+            self.assertNotIn('Coordenadas',view['reason'])
+            self.assertEqual(view['market'],'EUR/USD · 30 s')
+            if name != 'DATOS INSUFICIENTES': self.assertEqual(view['pattern'],'doji')
+        stale=compact_view('Conexión perdida','Hipótesis no validada: ALZA · previa',
+                           'Instrumento desconocido · desconocido · 30 s (contexto manual)',
+                           'alta','alta','Patrones candidatos: doji (detalles)')
+        self.assertEqual(stale['state'],'DATOS INSUFICIENTES')
+        self.assertEqual(stale['trend'],'—')
+        self.assertEqual(stale['pattern'],'—')
+
     def test_shared_state_context_staleness_and_reopening(self):
         with tempfile.TemporaryDirectory() as directory:
             root = tk.Tk(); root.withdraw()
@@ -25,13 +45,16 @@ class FloatingScannerTests(unittest.TestCase):
                     app._render_analysis({'recognized':False,'trend':'Ascendente','momentum':'Lento','volatility':'baja',
                         'candles':[{'direction':'alcista'}], 'quality':'media', 'reason':'prueba', 'patterns':[]})
                     self.assertEqual(app.trend_var.get(),'Ascendente')
-                    labels=[]
-                    def walk(widget):
-                        if widget.winfo_class() == 'TLabel': labels.append(widget)
-                        for child in widget.winfo_children(): walk(child)
-                    walk(panel.window)
-                    self.assertTrue(any(str(w.cget('textvariable')) == str(app.trend_var) for w in labels))
-                    self.assertTrue(any(str(w.cget('textvariable')) == str(app.status_var) for w in labels))
+                    app.scenario_var.set('Hipótesis no validada: ALZA · Movimiento reciente ascendente.\nDetalles extensos')
+                    self.assertEqual(panel.state_label.cget('text'),'ALZA')
+                    self.assertEqual(panel.detail_labels['trend'].cget('text'),'Ascendente')
+                    self.assertNotIn('Detalles extensos',panel.reason_label.cget('text'))
+                    app.status_var.set('Conexión perdida')
+                    self.assertEqual(panel.state_label.cget('text'),'DATOS INSUFICIENTES')
+                    self.assertEqual(panel.detail_labels['trend'].cget('text'),'—')
+                    app.status_var.set('Conectado')
+                    app.scenario_var.set('DATOS INSUFICIENTES · análisis obsoleto.')
+                    self.assertEqual(panel.state_label.cget('text'),'DATOS INSUFICIENTES')
                     app._latest_analysis = {'_source_received_at':time.time()-20}
                     app.server.update_state(capture_state='active',last_frame_at=time.time())
                     app._poll_receiver_cycle()
@@ -58,10 +81,15 @@ class FloatingScannerTests(unittest.TestCase):
                     app._poll_receiver_cycle()
                     self.assertIn('perdida',app.status_var.get())
                     self.assertIn('DATOS INSUFICIENTES',app.scenario_var.get())
+                    self.assertEqual(app._floating_scanner.state_label.cget('text'),'DATOS INSUFICIENTES')
                     app.stop_receiver()
                     self.assertIn('detenido',app.status_var.get().lower())
                 finally:
                     app.on_close()
+                    app._analysis_thread.join(5)
+                    for worker in threading.enumerate():
+                        if worker.name in ('iqai-continuous-ocr', 'iqai-preview'):
+                            worker.join(5)
             gc.collect()
 
 
