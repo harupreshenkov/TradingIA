@@ -1,4 +1,5 @@
-﻿import io, queue, sqlite3, tempfile, threading, time, unittest
+from collections import deque
+import io, queue, sqlite3, tempfile, threading, time, unittest
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
@@ -17,6 +18,7 @@ class WorkerIntegration(unittest.TestCase):
             app._analysis_stop=threading.Event(); app._analysis_queue=queue.Queue(1); app._analysis_results=queue.Queue(1)
             app._ocr_queue=queue.Queue(1); app._ocr_results=queue.Queue(1); app._session_lock=threading.Lock()
             app._canonical_session=None; app._analysis_generation=1; app.receiver_enabled=True; app._ocr_enabled=True
+            app._analysed_history=deque(maxlen=8)
             app.market_context=MarketContext('EUR/USD','OTC','demo','1m',30); app.manual_region=None; app.server=Server()
             entered=threading.Event(); release=threading.Event(); calls=[]
             def ocr(image,engine):

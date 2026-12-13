@@ -55,7 +55,7 @@ class ObservationLabTests(unittest.TestCase):
             lab = ObservationLab(path, Path(directory)/'private')
             run = lab.start(session,now,15,5,3,(.2,.25,.8,.75),generation=1)
             self.assertEqual(lab.db.execute('SELECT count(*) FROM observation_windows WHERE run_id=?',(run,)).fetchone()[0],3)
-            lab.tick(run,now,(data.getvalue(),now,session,receipt,1),(data.getvalue(),now,session,receipt,1,interpretation))
+            lab.tick(run,now,(data.getvalue(),now,session,receipt,1),(data.getvalue(),now,session,receipt,1,interpretation,now))
             later = self.receipt(data.getvalue(),now+3,'second')
             lab.tick(run,now+3,(data.getvalue(),now+3,session,later,1))
             lab.tick(run,now+5,(data.getvalue(),now+6,session))
@@ -110,7 +110,7 @@ class ObservationLabTests(unittest.TestCase):
                 with patch('src.lab_store.utcnow', return_value=iso(now)):
                     oid=store.record(session,{'patterns':[]},{'status':'x','candles':[]},frame_identity=(receipt.frame_id,receipt.sha256,now,1,session))
                     iid=store.record_interpretation(session,oid,{'state':state,'version':'v1'})
-                analysed=(data.getvalue(),now,session,receipt,1,iid)
+                analysed=(data.getvalue(),now,session,receipt,1,iid,now)
                 lab.tick(run,now,(data.getvalue(),now,session,receipt,1),analysed)
             with patch('src.lab_store.utcnow', return_value=iso(216)):
                 oid=store.record(session,{'patterns':[]},{'status':'x','candles':[]})
@@ -131,14 +131,14 @@ class ObservationLabTests(unittest.TestCase):
             with patch('src.lab_store.utcnow',return_value=iso(301)):
                 obs=store.record(session,{'patterns':[]},{'status':'x','candles':[]},frame_identity=('late',receipt.sha256,300,1,session))
                 iid=store.record_interpretation(session,obs,{'state':'ALZA','version':'v1'})
-            lab.tick(run,300,(frame,300,session,receipt,1),(frame,300,session,receipt,1,iid))
+            lab.tick(run,300,(frame,300,session,receipt,1),(frame,300,session,receipt,1,iid,301))
             self.assertEqual(lab.db.execute('SELECT state FROM window_decisions').fetchone()[0],'INDETERMINADO')
             receipt2=self.receipt(frame,305,'second')
             with patch('src.lab_store.utcnow',return_value=iso(305)):
                 obs=store.record(session,{'patterns':[]},{'status':'x','candles':[]},frame_identity=('second',receipt2.sha256,305,1,session))
                 iid=store.record_interpretation(session,obs,{'state':'BAJA','version':'v1'})
-            lab.tick(run,305,(frame,305,session,receipt2,1),(frame,305,other,receipt2,1,iid))
-            lab.tick(run,310,(frame,305,session,receipt2,1),(frame,305,session,receipt2,2,iid))
+            lab.tick(run,305,(frame,305,session,receipt2,1),(frame,305,other,receipt2,1,iid,305))
+            lab.tick(run,310,(frame,305,session,receipt2,1),(frame,305,session,receipt2,2,iid,305))
             rows=lab.db.execute('SELECT d.state FROM window_decisions d JOIN observation_windows w ON w.id=d.window_id WHERE w.run_id=? ORDER BY w.ordinal',(run,)).fetchall()
             self.assertEqual([r[0] for r in rows],['INDETERMINADO','INDETERMINADO','INDETERMINADO'])
             lab.stop(run,310); lab.close(); store.close()

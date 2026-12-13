@@ -1,4 +1,5 @@
 import io
+from collections import deque
 import hashlib
 import sqlite3
 from datetime import datetime, timezone
@@ -83,6 +84,7 @@ class VisualReaderApp:
         self._latest_frame_bytes = None
         self._lab_snapshot = None
         self._analysed_snapshot = None
+        self._analysed_history = deque(maxlen=8)
         self._lab_stop = None
         self._lab_thread = None
         self._floating_scanner = None
@@ -600,7 +602,7 @@ class VisualReaderApp:
                         with self._session_lock:
                             compatible = self._canonical_session == session and self._analysis_generation == generation
                             snapshot = self._lab_snapshot if compatible and self.receiver_enabled and self.manual_region == region else None
-                            analysed = self._analysed_snapshot if compatible and self.receiver_enabled and self.manual_region == region else None
+                            analysed = tuple(self._analysed_history) if compatible and self.receiver_enabled and self.manual_region == region else ()
                         active = lab.tick(run, now, snapshot, analysed)
                         progress = lab.progress(run)
                         if progress != previous:
@@ -864,13 +866,18 @@ class VisualReaderApp:
                                                    instrument=context.instrument or None, frame_identity=identity)
                         report = interpret(result)
                         interpretation = store.record_interpretation(session, observation, report)
-                        if receipt:
-                            self._analysed_snapshot = (frame_bytes, receipt.received, session, receipt, generation, interpretation)
                         if report["state"] in {"ALZA", "BAJA"} and report["state"] != previous_idea:
                             store.create_hypothesis(session, observation, report, interpretation)
                         previous_idea = report["state"]
                         store.expire_due()
                         result["observation_count"], result["indeterminate_count"] = store.counts()
+                        if receipt:
+                            if self._analysed_history:
+                                previous = self._analysed_history[-1]
+                                if (previous[2], previous[4]) != (session, generation):
+                                    self._analysed_history.clear()
+                            self._analysed_snapshot = (frame_bytes, receipt.received, session, receipt, generation, interpretation, time.time())
+                            self._analysed_history.append(self._analysed_snapshot)
                 result['_source_received_at'] = receipt.received if receipt else None
                 self._replace_latest(self._analysis_results, (result, None, generation))
             except Exception as exc:

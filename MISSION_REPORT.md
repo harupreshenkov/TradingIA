@@ -314,3 +314,14 @@ Se preparó `research/benchmarks/run_tesseract.py`, que utiliza los fixtures exi
 - Las pruebas sintéticas de regresión incluyen ambos defectos, direcciones, empate, abstenciones, referencias ausentes, verificación posterior y reapertura repetida de una base histórica de prueba. No se han evaluado precios reales.
 - Suite completa local: 71 pruebas aprobadas. La ejecución sin acceso a Tk del entorno aislado falló por init.tcl; la ejecución con acceso autorizado a Tk pasó. Restauración local: restore_points/pre_mision23a.zip.
 - Límites: las referencias históricas sin disponibilidad registrada no se usan en nuevas evaluaciones provisionales. Las evaluaciones históricas se conservan, sin recalcular. La verificación independiente sigue siendo una declaración y no se comprobó con datos reales.
+
+## Mision 23-B - fiabilidad temporal del laboratorio
+
+- Restauracion local: restore_points/pre_mision23b.zip. Los cambios OCR locales previos siguen sin publicar.
+- Antes de corregir, una prueba sintetica con una interpretacion valida anterior al corte y un JPEG mas reciente posterior al corte fallo: la ventana quedo indeterminada sin vinculo de evidencia.
+- El laboratorio consulta interpretaciones recientes anteriores o iguales al corte, busca la mas reciente con frame analizado elegible y comprueba sesion, generacion, antiguedad de 5 segundos, ID, hash y hora de recepcion. Si faltan datos, registra motivo; los frames posteriores no se usan para decisiones iniciales.
+- El trabajador mantiene ocho frames analizados en memoria, con un maximo teorico de 24 MiB de JPEG por el limite actual de 3 MiB por frame, mas la sobrecarga de objetos y otros buffers preexistentes. Limpia el historial al agregar un frame de otra sesion o generacion. El analisis continua limitado a un frame por segundo. El laboratorio sigue usando el ultimo frame recibido para la evidencia posterior.
+- Se comprobaron el caso A7, interpretacion y frame futuros, obsolescencia, ausencia, sesion, generacion, hash, eleccion entre candidatos y limite de ocho frames en el trabajador real. La prueba M21-B de vinculacion exacta sigue aprobada. No se modificaron experimentos historicos.
+- La hora es recepcion local, sin hora de captura verificada. Si el frame elegible ya salio del historial o el trabajador termino despues del corte, la ventana queda indeterminada. No se midio rendimiento con Chrome real en esta mision.
+- La disponibilidad del analisis se marca en memoria tras persistir la interpretacion y terminar el trabajo de memoria del worker. Se rechaza si es posterior al corte o incompatible con la hora de interpretacion. La marca utiliza el reloj local y no representa la captura.
+- Suites finales en copias temporales independientes: codigo publicable 72/72 aprobadas; estado local con OCR pendiente 73/73 aprobadas. Incluyeron Tesseract experimental disponible. No se midieron RSS ni latencia sostenida para este cambio.

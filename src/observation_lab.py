@@ -106,22 +106,45 @@ class ObservationLab:
                     decision = None
                     if now - due > 1:
                         reason = 'ventana atendida tarde'
-                    elif not snapshot or snapshot[2] != session or not 0 <= due-snapshot[1] <= 5:
-                        reason = 'sin frame reciente de la sesión'
                     else:
-                        decision = self.db.execute('SELECT id,data_json,created_at FROM interpretations WHERE session_id=? AND created_at<=? ORDER BY created_at DESC LIMIT 1', (session,iso(due))).fetchone()
-                        if decision and due-datetime.fromisoformat(decision[2]).timestamp() > 5:
-                            decision = None
-                        if not decision:
-                            reason = 'sin interpretación reciente'
-                    if decision:
-                        link = self.db.execute('''SELECT f.frame_id,f.sha256,f.received,f.generation,f.session_id
-                            FROM interpretations i JOIN observation_frame_links f ON f.observation_id=i.observation_id
-                            WHERE i.id=?''', (decision[0],)).fetchone()
-                        receipt = analysed[3] if analysed and len(analysed) >= 6 else None
-                        if not link or not receipt or analysed[5] != decision[0] or link != (receipt.frame_id,receipt.sha256,analysed[1],analysed[4],analysed[2]):
-                            reason = 'interpretación sin frame exacto disponible'
-                    evidence_reason = self._evidence(run,window,'inicial',due,now,session,region,analysed if decision and not reason else None,reason)
+                        candidates = self.db.execute('''SELECT i.id,i.data_json,i.created_at,
+                            f.frame_id,f.sha256,f.received,f.generation,f.session_id
+                            FROM interpretations i LEFT JOIN observation_frame_links f ON f.observation_id=i.observation_id
+                            WHERE i.session_id=? AND i.created_at>=? AND i.created_at<=?
+                            ORDER BY i.created_at DESC, i.rowid DESC''',
+                            (session,iso(due-5),iso(due))).fetchall()
+                        history = analysed or ()
+                        if history and isinstance(history[0], bytes):
+                            history = (history,)
+                        expected = self.db.execute('SELECT generation FROM run_frame_generations WHERE run_id=?', (run,)).fetchone()
+                        selected = None
+                        reason = ('interpretación sin frame analizado disponible' if candidates
+                                  else 'sin interpretación anterior y reciente')
+                        for candidate in candidates:
+                            if due - datetime.fromisoformat(candidate[2]).timestamp() > 5:
+                                break
+                            for item in history:
+                                if len(item) < 7 or item[5] != candidate[0]:
+                                    continue
+                                frame, received, frame_session, receipt, generation, _, available = item
+                                if not datetime.fromisoformat(candidate[2]).timestamp() <= available <= due:
+                                    reason = 'análisis disponible después del corte o con reloj incompatible'
+                                    continue
+                                if frame_session != session or not expected or generation != expected[0]:
+                                    reason = 'sesión o generación del frame incompatible'
+                                    continue
+                                if not 0 <= due - received <= 5:
+                                    reason = 'frame futuro u obsoleto'
+                                    continue
+                                if (receipt and receipt.data == frame
+                                        and receipt.received == received and hashlib.sha256(frame).hexdigest() == receipt.sha256
+                                        and candidate[3:] == (receipt.frame_id, receipt.sha256, received, generation, frame_session)):
+                                    decision, selected, reason = candidate, item, ''
+                                    break
+                                reason = 'identidad o hash del frame incompatible'
+                            if decision:
+                                break
+                    evidence_reason = self._evidence(run,window,'inicial',due,now,session,region,selected if decision and not reason else None,reason)
                     if evidence_reason:
                         reason = evidence_reason
                     data = json.loads(decision[1]) if decision else {}

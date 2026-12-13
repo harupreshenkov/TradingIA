@@ -28,7 +28,7 @@ class ReviewTests(unittest.TestCase):
             obs = store.record(session,{'patterns':[]},{'status':'x','candles':[]},frame_identity=('frame1',receipt.sha256,100,1,session))
             iid = store.record_interpretation(session,obs,{'state':'ALZA','version':'test'})
         run = lab.start(session,100,5,5,2,(0,0,1,1),generation=1)
-        lab.tick(run,100,(data.getvalue(),100,session,receipt,1),(data.getvalue(),100,session,receipt,1,iid))
+        lab.tick(run,100,(data.getvalue(),100,session,receipt,1),(data.getvalue(),100,session,receipt,1,iid,100))
         later = FrameReceipt(data.getvalue(),'demo',102,'frame2',receipt.sha256)
         lab.tick(run,102,(data.getvalue(),102,session,later,1))
         return path,store,lab,run
