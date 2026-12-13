@@ -11,8 +11,10 @@ from PIL import Image, ImageTk
 
 try:
     from .observation_lab import PRIVATE_ROOT
+    from .evidence_integrity import check_evidence, ensure_schema
 except ImportError:
     from observation_lab import PRIVATE_ROOT
+    from evidence_integrity import check_evidence, ensure_schema
 
 NUMBER = re.compile(r'^\d{1,8}[.,]\d{2,8}$')
 
@@ -21,6 +23,7 @@ class BlindReview:
     def __init__(self, db_path, root=PRIVATE_ROOT):
         self.db = sqlite3.connect(db_path, timeout=3)
         self.db.execute('PRAGMA foreign_keys=ON')
+        ensure_schema(self.db)
         self.root = Path(root).resolve()
 
     def runs(self):
@@ -33,12 +36,13 @@ class BlindReview:
             WHERE w.run_id=? AND e.file IS NOT NULL ORDER BY e.id''', (run,)).fetchall()
         groups, missing = {}, 0
         for eid, relative, status in rows:
-            path = (self.root / relative).resolve()
-            if not path.is_relative_to(self.root) or not path.is_file():
+            data, reason = check_evidence(self.db, self.root, eid, record=True)
+            if reason:
                 missing += 1
                 continue
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            item = groups.setdefault(digest, {'path':path, 'all':[], 'pending':[]})
+            path = (self.root / relative).resolve()
+            digest = hashlib.sha256(data).hexdigest()
+            item = groups.setdefault(digest, {'path':path, 'data':data, 'all':[], 'pending':[]})
             item['all'].append(eid)
             if status is None:
                 item['pending'].append(eid)
@@ -100,7 +104,7 @@ def open_review(parent, db_path):
         run = runs[box.current()]
         groups, total, done, missing = review.groups(run)
         pending = [(digest,item) for digest,item in sorted(groups.items()) if item['pending']]
-        progress.set(f'Revisadas {done}/{total} evidencias · grupos pendientes {len(pending)} · archivos no disponibles {missing}')
+        progress.set(f'Revisadas {done}/{total} evidencias · grupos pendientes {len(pending)} · integridad no válida o desconocida {missing}')
         state['run'] = run
         state['digest'] = None
         price.set('')
@@ -110,7 +114,7 @@ def open_review(parent, db_path):
             preview.image = None
             return
         digest,item = pending[0]
-        with Image.open(item['path']) as source:
+        with Image.open(io.BytesIO(item['data'])) as source:
             image = source.convert('RGB')
         image = image.resize((image.width*2,image.height*2),Image.Resampling.LANCZOS)
         preview.image = ImageTk.PhotoImage(image,master=dialog)

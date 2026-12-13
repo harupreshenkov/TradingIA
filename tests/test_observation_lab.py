@@ -12,6 +12,7 @@ from PIL import Image
 from src.lab_store import LabStore
 from src.observation_lab import ObservationLab, iso
 from src.main import FrameReceipt
+from src.evidence_integrity import check_evidence
 from tools import review_lab_evidence
 
 
@@ -38,6 +39,12 @@ class ObservationLabTests(unittest.TestCase):
             self.assertEqual(lab.db.execute('SELECT * FROM window_evidence').fetchall(),before)
             self.assertEqual(lab.db.execute('SELECT count(*) FROM evidence_frame_links').fetchone()[0],0)
             self.assertEqual(lab.db.execute('SELECT count(*) FROM run_frame_generations').fetchone()[0],0)
+            self.assertEqual(lab.db.execute('SELECT count(*) FROM evidence_png_hashes').fetchone()[0],0)
+            self.assertTrue(check_evidence(lab.db, Path(directory)/'private', 'old-evidence')[1].startswith('integridad desconocida'))
+            lab.close()
+            lab=ObservationLab(path,Path(directory)/'private')
+            self.assertEqual(lab.db.execute('SELECT * FROM window_evidence').fetchall(),before)
+            self.assertEqual(lab.db.execute('SELECT count(*) FROM evidence_png_hashes').fetchone()[0],0)
             lab.close()
     def test_windows_no_future_immutable_and_stop(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -73,7 +80,7 @@ class ObservationLabTests(unittest.TestCase):
                 review_lab_evidence.main()
             self.assertNotIn('ESPERAR',output.getvalue())
             evidence_id = lab.db.execute('SELECT id FROM window_evidence WHERE file IS NOT NULL LIMIT 1').fetchone()[0]
-            with patch('sys.argv', ['review','--db',str(path),'anotar','--evidencia',evidence_id,'--estado','ambiguo','--revisor','R1']), contextlib.redirect_stdout(io.StringIO()):
+            with patch.object(review_lab_evidence, 'ROOT', Path(directory)/'private'), patch('sys.argv', ['review','--db',str(path),'anotar','--evidencia',evidence_id,'--estado','ambiguo','--revisor','R1']), contextlib.redirect_stdout(io.StringIO()):
                 review_lab_evidence.main()
             self.assertEqual(lab.db.execute('SELECT status FROM evidence_reviews WHERE evidence_id=?',(evidence_id,)).fetchone()[0], 'ambiguo')
             self.assertEqual(lab.db.execute('SELECT verification FROM window_evidence WHERE id=?',(evidence_id,)).fetchone()[0], 'no_verificado')

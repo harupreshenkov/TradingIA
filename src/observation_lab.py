@@ -10,6 +10,11 @@ from uuid import uuid4
 
 from PIL import Image
 
+try:
+    from .evidence_integrity import ensure_schema
+except ImportError:
+    from evidence_integrity import ensure_schema
+
 MAX_BYTES = 20 * 1024 * 1024
 MAX_WINDOWS = 120
 PRIVATE_ROOT = Path(__file__).resolve().parents[1] / 'research' / 'benchmarks' / 'real_private' / 'observation_lab'
@@ -34,6 +39,7 @@ class ObservationLab:
         CREATE TRIGGER IF NOT EXISTS protect_window_decision_update BEFORE UPDATE ON window_decisions BEGIN SELECT RAISE(ABORT,'immutable decision'); END;
         CREATE TRIGGER IF NOT EXISTS protect_window_decision_delete BEFORE DELETE ON window_decisions BEGIN SELECT RAISE(ABORT,'immutable decision'); END;
         ''')
+        ensure_schema(self.db)
         self.root = Path(evidence_root)
 
     def start(self, session, started, duration, interval, horizon, region, generation=None):
@@ -90,6 +96,8 @@ class ObservationLab:
         self.db.execute('INSERT INTO window_evidence VALUES (?,?,?,?,?,?,?,?)', (evidence_id,window,phase,now,received,relative,reason,'no_verificado'))
         if relative:
             self.db.execute('INSERT INTO evidence_frame_links VALUES (?,?,?,?,?,?)', (evidence_id,receipt.frame_id,receipt.sha256,received,generation,session))
+            self.db.execute('INSERT INTO evidence_png_hashes VALUES (?,?)',
+                            (evidence_id, hashlib.sha256(data.getvalue()).hexdigest()))
         return reason
 
     def tick(self, run, now, snapshot, analysed=None):

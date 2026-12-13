@@ -325,3 +325,13 @@ Se preparó `research/benchmarks/run_tesseract.py`, que utiliza los fixtures exi
 - La hora es recepcion local, sin hora de captura verificada. Si el frame elegible ya salio del historial o el trabajador termino despues del corte, la ventana queda indeterminada. No se midio rendimiento con Chrome real en esta mision.
 - La disponibilidad del analisis se marca en memoria tras persistir la interpretacion y terminar el trabajo de memoria del worker. Se rechaza si es posterior al corte o incompatible con la hora de interpretacion. La marca utiliza el reloj local y no representa la captura.
 - Suites finales en copias temporales independientes: codigo publicable 72/72 aprobadas; estado local con OCR pendiente 73/73 aprobadas. Incluyeron Tesseract experimental disponible. No se midieron RSS ni latencia sostenida para este cambio.
+
+## Mision 24 - integridad de evidencias
+
+- Restauracion local: restore_points/pre_mision24.zip. Se reprodujo antes de corregir que reemplazar un PNG antes de la primera revision cambiaba el hash calculado y la interfaz aceptaba el nuevo archivo.
+- Migracion aditiva: evidence_png_hashes vincula el SHA-256 original del PNG a evidence_frame_links, que conserva identidad del JPEG, generacion y sesion. Los hashes no pueden actualizarse ni borrarse mediante operaciones SQL ordinarias. evidence_integrity_events registra rechazos y sus motivos.
+- La revision grafica muestra los bytes que han superado la comprobacion, vuelve a comprobar al anotar y agrupa solo duplicados exactos integros. La consola valida antes de listar rutas y anotar. El resumen descriptivo excluye de pares utilizables los archivos sin integridad valida. No hay evaluacion automatica de los recortes del laboratorio.
+- Evidencias historicas sin hash original quedan con integridad desconocida, aunque el archivo exista. No se han generado hashes retrospectivos ni modificado anotaciones o experimentos historicos.
+- Pruebas sinteticas cubren PNG intactos, sustitucion antes de revisar, alteracion posterior, corrupcion, ausencia, duplicados, migracion repetida, rechazos en consola y trazabilidad M21-B/M23-B.
+- Limite: SHA-256 detecta diferencias respecto al registro original, pero no protege frente a una modificacion coordinada del archivo y la base de datos. La integridad no verifica el precio, la identidad visual del instrumento ni la independencia del revisor.
+- Suites completas finales en copias temporales: version publicable 78/78 aprobadas y estado local con OCR pendiente 79/79 aprobadas. La regresion de sustitucion fallo antes de implementar la correccion y paso despues. Se verifico la migracion repetida de una base de prueba con vinculos de frame previos y sin hash PNG.
