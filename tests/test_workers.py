@@ -39,19 +39,19 @@ class WorkerIntegration(unittest.TestCase):
                 try:
                     app._analysis_queue.put((frame,1)); waitfor(lambda: app._canonical_session is not None)
                     first=app._canonical_session; old=app.market_context
-                    app._ocr_queue.put((frame,time.time(),(0,0,1,1,1),old,first))
+                    app._ocr_queue.put((frame,time.time(),(0,0,1,1,1),old,first,1))
                     def count(sql):
                         with closing(sqlite3.connect(path)) as db:
                             try: return db.execute(sql).fetchone()[0]
                             except sqlite3.OperationalError: return 0
                     waitfor(lambda: count('SELECT count(*) FROM price_readings')==1 and count('SELECT count(*) FROM hypotheses')==1)
-                    app._ocr_queue.put((frame+b'2',time.time(),(0,0,1,1,1),old,first)); self.assertTrue(entered.wait(5))
+                    app._ocr_queue.put((frame+b'2',time.time(),(0,0,1,1,1),old,first,1)); self.assertTrue(entered.wait(5))
                     with app._session_lock:
                         app._canonical_session=None; app._analysis_generation=2
                         app.market_context=MarketContext('GBP/USD','convencional','demo','5m',30)
                     app._analysis_queue.put((frame,2)); waitfor(lambda: app._canonical_session not in (None,first))
                     second=app._canonical_session; release.set(); time.sleep(.4)
-                    app._ocr_queue.put((frame+b'3',time.time(),(0,0,1,1,1),app.market_context,second))
+                    app._ocr_queue.put((frame+b'3',time.time(),(0,0,1,1,1),app.market_context,second,2))
                     waitfor(lambda: count('SELECT count(*) FROM price_readings')==2 and count('SELECT count(*) FROM hypotheses')==2)
                     with closing(sqlite3.connect(path)) as db:
                         self.assertEqual(db.execute('SELECT session_id,instrument FROM price_readings ORDER BY rowid').fetchall(),[(first,'EUR/USD'),(second,'GBP/USD')])

@@ -462,38 +462,48 @@ class VisualReaderApp:
         db = None
         last_hash = None
         try:
-            from rapidocr_onnxruntime import RapidOCR
-            engine = RapidOCR()
             db = sqlite3.connect(LAB_FILE, timeout=3)
             db.execute("CREATE TABLE IF NOT EXISTS price_readings (id TEXT PRIMARY KEY, session_id TEXT, instrument TEXT, received_utc TEXT, clock_source TEXT, status TEXT, price REAL, confidence REAL, reason TEXT)")
             db.commit()
             while not self._analysis_stop.is_set():
                 try:
-                    frame, received, region, context, session = self._ocr_queue.get(timeout=.2)
+                    frame, received, region, context, session, generation = self._ocr_queue.get(timeout=.2)
                 except queue.Empty:
                     continue
                 digest = hashlib.sha256(frame).hexdigest()
                 result = {'state':'indeterminado', 'reason':'Frame duplicado'}
+                processing_error = False
                 if time.time() - received > FRAME_STALE_SECONDS:
                     result['reason'] = 'Frame obsoleto'
-                elif digest != last_hash:
-                    with Image.open(io.BytesIO(frame)) as source:
-                        if abs(source.width/source.height - region[4]) > .03:
-                            result['reason'] = 'Disposici?n incompatible; selecciona otra regi?n'
-                        else:
-                            x1,y1,x2,y2,_ = region
-                            crop = source.crop((round(x1*source.width),round(y1*source.height),round(x2*source.width),round(y2*source.height)))
-                            result = read_dynamic(crop, engine)
-                    last_hash = digest
-                if time.time() - received > FRAME_STALE_SECONDS:
+                elif (session, generation, digest) != last_hash:
+                    try:
+                        with Image.open(io.BytesIO(frame)) as source:
+                            if abs(source.width/source.height - region[4]) > .03:
+                                result['reason'] = 'Disposición incompatible; selecciona otra región'
+                            else:
+                                x1,y1,x2,y2,_ = region
+                                crop = source.crop((round(x1*source.width),round(y1*source.height),round(x2*source.width),round(y2*source.height)))
+                                if engine is None:
+                                    from rapidocr_onnxruntime import RapidOCR
+                                    engine = RapidOCR()
+                                result = read_dynamic(crop, engine)
+                        last_hash = (session, generation, digest)
+                    except Exception:
+                        logger.exception('No se pudo procesar la imagen OCR')
+                        engine = None
+                        processing_error = True
+                        result = {'state':'indeterminado', 'reason':'Imagen ilegible o error del motor OCR; revisa el registro.'}
+                if not processing_error and time.time() - received > FRAME_STALE_SECONDS:
                     result = {'state':'indeterminado','reason':'Resultado OCR obsoleto'}
                 stamp = datetime.fromtimestamp(received, timezone.utc).isoformat()
                 with self._session_lock:
-                    if session != self._canonical_session or not self._ocr_enabled:
+                    if session != self._canonical_session or generation != self._analysis_generation or not self._ocr_enabled:
                         continue
                     db.execute("INSERT INTO price_readings VALUES (?,?,?,?,?,?,?,?,?)", (digest+str(received),session,context.instrument or None,stamp,'recepcion_utc_local',result['state'],result.get('value'),result.get('confidence'),result.get('reason')))
                     db.commit()
-                self._replace_latest(self._ocr_results, result)
+                    result['_session'] = session
+                    result['_generation'] = generation
+                    self._replace_latest(self._ocr_results, result)
         except Exception:
             logger.exception("Fall? OCR continuo")
             self._replace_latest(self._ocr_results, {'state':'error','reason':'Error de OCR o SQLite; revisa el registro.'})
@@ -784,7 +794,7 @@ class VisualReaderApp:
                 context = self.market_context
             if session:
                 self._ocr_last_schedule = time.monotonic()
-                self._replace_latest(self._ocr_queue, (frame, received, self._ocr_region, context, session))
+                self._replace_latest(self._ocr_queue, (frame, received, self._ocr_region, context, session, generation))
         self.preview_image = ImageTk.PhotoImage(view)
         self.preview.configure(image=self.preview_image, text="")
         self.tab_var.set(f"Pestaña: {title or 'Chrome'}")
@@ -1028,9 +1038,10 @@ class VisualReaderApp:
                 self._reset_analysis('DATOS INSUFICIENTES · análisis obsoleto.')
         try:
             reading = self._ocr_results.get_nowait()
-            if reading['state'] == 'observado_no_verificado': self._ocr_accepted += 1
-            else: self._ocr_rejected += 1
-            self.ocr_var.set(f"OCR {reading['state']} ? {reading.get('text', 'precio desconocido')} ? confianza {reading.get('confidence', '?')} ? aceptadas {self._ocr_accepted} / rechazadas {self._ocr_rejected}")
+            if '_session' not in reading or (self._ocr_enabled and reading['_session'] == self._canonical_session and reading['_generation'] == self._analysis_generation):
+                if reading['state'] == 'observado_no_verificado': self._ocr_accepted += 1
+                else: self._ocr_rejected += 1
+                self.ocr_var.set(f"OCR {reading['state']} ? {reading.get('text', 'precio desconocido')} ? confianza {reading.get('confidence', '?')} ? aceptadas {self._ocr_accepted} / rechazadas {self._ocr_rejected}")
         except queue.Empty:
             pass
         self._view_settings = ((max(320, self.preview.winfo_width() - 24),
