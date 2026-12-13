@@ -27,6 +27,7 @@ class LabStore:
         CREATE TABLE IF NOT EXISTS experimental_references (id TEXT PRIMARY KEY, session_id TEXT NOT NULL, instrument TEXT NOT NULL, timestamp TEXT NOT NULL, clock_source TEXT NOT NULL, status TEXT NOT NULL, verification TEXT NOT NULL, price REAL NOT NULL, source TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS interpretations (id TEXT PRIMARY KEY, observation_id TEXT NOT NULL REFERENCES observations(id), session_id TEXT NOT NULL REFERENCES sessions(id), created_at TEXT NOT NULL, rule_version TEXT NOT NULL, data_json TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS hypothesis_interpretations (hypothesis_id TEXT PRIMARY KEY REFERENCES hypotheses(id), interpretation_id TEXT NOT NULL REFERENCES interpretations(id));
+        CREATE TABLE IF NOT EXISTS reference_availability (reference_id TEXT PRIMARY KEY REFERENCES experimental_references(id), available_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS verified_evidence (id TEXT PRIMARY KEY, reference_id TEXT NOT NULL UNIQUE REFERENCES experimental_references(id), verified_at TEXT NOT NULL, method TEXT NOT NULL, reviewer TEXT NOT NULL, provenance TEXT NOT NULL, price REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS corrections (id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id), entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, created_at TEXT NOT NULL, author TEXT NOT NULL, reason TEXT NOT NULL, corrected_json TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS experiment_trials (id TEXT PRIMARY KEY, hypothesis_id TEXT NOT NULL UNIQUE REFERENCES hypotheses(id), interpretation_id TEXT NOT NULL UNIQUE REFERENCES interpretations(id), initial_reference_id TEXT REFERENCES experimental_references(id), registered_at TEXT NOT NULL);
@@ -128,6 +129,7 @@ class LabStore:
         with self.db:
             self.db.execute('INSERT INTO experimental_references VALUES (?,?,?,?,?,?,?,?,?)',
                 (rid,session,instrument,timestamp,clock_source,'aceptado','no_verificado',price,source))
+            self.db.execute('INSERT INTO reference_availability VALUES (?,?)', (rid, utcnow()))
         return rid
 
     def verify_reference(self, reference_id, method, reviewer, provenance, observed_price):
@@ -162,24 +164,59 @@ class LabStore:
         if not row: raise ValueError('Hipótesis inexistente')
         session, created, direction = row
         start = datetime.fromisoformat(created)
+        try:
+            self._check_context(session, instrument)
+        except ValueError:
+            return {'status':'INDETERMINADO', 'reason':'Instrumento incompatible con la sesion.'}
         target = start + timedelta(seconds=horizon)
         if now < target: return {'status':'pendiente','reason':'Horizonte no alcanzado'}
-        columns = ('id','session_id','instrument','timestamp','clock_source','status','verification','price','source')
-        refs = [dict(zip(columns, r)) for r in self.db.execute('SELECT r.* FROM experimental_references r JOIN verified_evidence e ON e.reference_id=r.id WHERE r.session_id=? AND r.instrument=?',(session,instrument))]
-        first = select_reference(refs,start,session,instrument,tolerance,available_at=start,allow_local=True)
-        later = select_reference(refs,target,session,instrument,tolerance,available_at=now,allow_local=True)
+        existing = self.db.execute(
+            "SELECT outcome, reason, evaluated_at FROM evaluations WHERE hypothesis_id=? AND horizon_seconds=? AND kind='visual_provisional'",
+            (hypothesis_id, horizon)).fetchone()
+        if existing and (not existing[2] or datetime.fromisoformat(existing[2]) > now):
+            return {'status':'INDETERMINADO', 'reason':'La evaluacion almacenada aun no estaba disponible.'}
+        if existing and direction not in ('ALZA', 'BAJA') and existing[0] in ('FAVORABLE', 'DESFAVORABLE', 'EMPATE'):
+            return {'status':'INDETERMINADO', 'reason':'Resultado historico incompatible con una abstencion; se conserva para auditoria.'}
+        if existing:
+            return {'status': existing[0], 'reason': existing[1]}
         reason = 'Referencia inicial o posterior no disponible o no comparable'
         outcome = 'INDETERMINADO'
-        if first['status']=='disponible' and later['status']=='disponible':
-            a, b = first['reading'], later['reading']
-            if a['clock_source']==b['clock_source'] and a['source']==b['source']:
-                delta=b['price']-a['price']
-                outcome='EMPATE' if delta==0 else ('FAVORABLE' if (delta>0)==(direction=='ALZA') else 'DESFAVORABLE')
-                reason=f"Movimiento visual provisional; referencias {a['id']} y {b['id']}; no es resultado contractual."
+        if direction in ('ESPERAR', 'ESPERA'):
+            outcome, reason = 'ABSTENCION', 'La hipotesis se abstuvo.'
+        elif direction in ('ALZA', 'BAJA'):
+            columns = ('id','session_id','instrument','timestamp','clock_source','status','verification','price','source','available_at','verified_at')
+            refs = [dict(zip(columns, r)) for r in self.db.execute(
+                'SELECT r.*, a.available_at, e.verified_at FROM experimental_references r '
+                'JOIN reference_availability a ON a.reference_id=r.id '
+                'JOIN verified_evidence e ON e.reference_id=r.id '
+                'WHERE r.session_id=? AND r.instrument=?', (session, instrument))]
+            eligible = []
+            for ref in refs:
+                try:
+                    available = datetime.fromisoformat(ref['available_at'])
+                    verified = datetime.fromisoformat(ref['verified_at'])
+                    if available.tzinfo is not None and verified.tzinfo is not None and available <= now and verified <= now:
+                        eligible.append(ref)
+                except (TypeError, ValueError):
+                    continue
+            initial_refs = [ref for ref in eligible if datetime.fromisoformat(ref['available_at']) <= start]
+            first = select_reference(initial_refs, start, session, instrument, tolerance, available_at=start, allow_local=True)
+            later = select_reference(eligible, target, session, instrument, tolerance, available_at=now, allow_local=True)
+            if first['status'] == 'disponible' and later['status'] == 'disponible':
+                a, b = first['reading'], later['reading']
+                if a['clock_source'] == b['clock_source'] and a['source'] == b['source']:
+                    delta = b['price'] - a['price']
+                    outcome = 'EMPATE' if delta == 0 else ('FAVORABLE' if (delta > 0) == (direction == 'ALZA') else 'DESFAVORABLE')
+                    reason = f"Movimiento visual provisional; referencias {a['id']} y {b['id']}; no es resultado contractual."
+        if outcome == 'INDETERMINADO':
+            return {'status': outcome, 'reason': reason}
         with self.db:
             self.db.execute('INSERT OR IGNORE INTO evaluations VALUES (?,?,?,?,?,?,?,?)',
                 (uuid4().hex,hypothesis_id,horizon,target.isoformat(),now.isoformat(),'visual_provisional',outcome,reason))
-        return {'status':outcome,'reason':reason}
+            stored = self.db.execute(
+                "SELECT outcome, reason FROM evaluations WHERE hypothesis_id=? AND horizon_seconds=? AND kind='visual_provisional'",
+                (hypothesis_id, horizon)).fetchone()
+        return {'status':stored[0], 'reason':stored[1]}
 
     def register_trial(self, interpretation_id, initial_reference_id=None):
         """Freeze a recent interpretation before any 30-second outcome exists."""

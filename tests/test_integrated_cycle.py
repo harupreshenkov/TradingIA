@@ -10,9 +10,12 @@ class IntegratedCycle(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    db=LabStore(Path(d)/'lab.sqlite3'); session=db.start_session(instrument='TEST')
    obs=db.record(session,{'quality':'baja','patterns':[]},{'status':'indeterminado','candles':[]})
+   initial_time=datetime.now(timezone.utc)
+   initial=db.add_reference(session,'TEST',initial_time.isoformat(),1.1,'synthetic')
+   db.verify_reference(initial,'fixture_sintetico','test','secuencia sintetica conocida',1.1)
    hid=db.create_hypothesis(session,obs,{'state':'ALZA','version':'visual-demo-0.1'})
    t=datetime.fromisoformat(db.db.execute('SELECT created_at FROM hypotheses WHERE id=?',(hid,)).fetchone()[0])
-   for seconds, text in [(0,'1.1000'),(30,'1.1100'),(60,'1.0900')]:
+   for seconds, text in [(30,'1.1100'),(60,'1.0900')]:
     reading=interpret([([],text,.99)]); self.assertEqual(reading['state'],'observado_no_verificado')
     rid=db.add_reference(session,'TEST',(t+timedelta(seconds=seconds)).isoformat(),reading['value'],'synthetic')
     db.verify_reference(rid,'fixture_sintetico','test','secuencia sintética conocida',reading['value'])
