@@ -388,13 +388,14 @@ class VisualReaderApp:
                 self._discard_pending_frames()
                 self._reset_analysis("DATOS INSUFICIENTES · contexto cambiado; esperando análisis.")
             self.scanner_context_var.set(self._scanner_context())
+            calibration_status = 'experimental' if self.manual_calibration else 'no disponible'
             self.market_var.set(f"Mercado manual: {context.instrument or 'desconocido'} · {context.market} · "
-                f"{context.timeframe or 'temporalidad desconocida'} · Calibración: no disponible")
+                f"{context.timeframe or 'temporalidad desconocida'} · Calibración: {calibration_status}")
             dialog.destroy()
         ttk.Button(dialog, text="Guardar", command=save).grid(row=5, column=1, pady=8)
 
     def _calibrate_axis(self):
-        text = simpledialog.askstring("Calibración manual", "Introduce tres o más líneas y,precio con y normalizada entre 0 y 1. Solo eje lineal.", parent=self.root)
+        text = simpledialog.askstring("Calibración manual", "Introduce tres o más pares y,precio separados por punto y coma. La y se mide sobre toda la imagen capturada: 0 arriba y 1 abajo. Usa eje lineal.", parent=self.root)
         if text is None:
             return
         try:
@@ -404,7 +405,7 @@ class VisualReaderApp:
             tolerance = simpledialog.askfloat("Tolerancia", "Error máximo aceptado en unidades de precio:", parent=self.root, minvalue=1e-12)
             if tolerance is None:
                 return
-            result = calibrate(labels, tolerance)
+            result = calibrate(labels, tolerance, coordinate_space='normalized')
         except (ValueError, TypeError) as exc:
             messagebox.showerror("Calibración", str(exc), parent=self.root)
             return
@@ -677,6 +678,9 @@ class VisualReaderApp:
             except OSError as exc:
                 messagebox.showerror("Región", str(exc), parent=dialog)
                 return
+            if box != self.manual_region and self.manual_calibration is not None:
+                self.manual_calibration = None
+                self.market_var.set('Calibración no disponible · región del gráfico modificada.')
             self.manual_region = box
             self._analysis_generation += 1
             self._latest_analysis = None
@@ -710,6 +714,11 @@ class VisualReaderApp:
         self.patterns_var.set("Patrones: sin datos recientes")
 
     def _render_analysis(self, result):
+        tracking_reason = result.get('tracking', {}).get('reason')
+        if self.manual_calibration is not None and tracking_reason in (
+                'Cambio de pestaña o instrumento posible', 'Cambio de resolución o zoom posible', 'Región modificada'):
+            self.manual_calibration = None
+            self.market_var.set('Calibración no disponible · ' + tracking_reason + '.')
         self.trend_var.set(result["trend"])
         self.momentum_var.set(result["momentum"])
         self.volatility_var.set(result["volatility"])

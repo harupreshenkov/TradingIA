@@ -105,6 +105,7 @@ class PreviewUpdateTests(unittest.TestCase):
         self.app._latest_analysis = None
         self.app._latest_frame_at = None
         self.app._analysis_generation = 0
+        self.app.manual_calibration = None
         self.app._fps_last_count = 0
         self.app._fps_last_at = time.monotonic()
         self.app._display_fps_last_count = 0
